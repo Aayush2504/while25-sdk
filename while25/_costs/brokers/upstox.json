@@ -1,0 +1,175 @@
+[
+  {
+    "schedule": "upstox_in_eq",
+    "omitted": ["DP charge on delivery sells", "contract-note rounding"],
+    "country": "IN",
+    "segment": "EQ",
+    "currency": "INR",
+    "broker": "upstox",
+    "rate_sets": [
+      {
+        "effective_from": "2026-10-24",
+        "source": "Upstox published tariff (https://upstox.com/brokerage-charges/), verified 2026-10-24 ; GST 18% (9% CGST + 9% SGST) on financial services, SAC 9971 (CBIC Notification 11/2017-Central Tax (Rate)); levied on brokerage + exchange txn + SEBI fee + IPFT (https://zerodha.com/charges/)",
+        "charges": [
+          {
+            "name": "brokerage",
+            "basis": "turnover",
+            "side": "both",
+            "product": "intraday",
+            "rate": 0.001,
+            "min": null,
+            "max": 20,
+            "on": null
+          },
+          {
+            "name": "brokerage",
+            "basis": "per_order",
+            "side": "both",
+            "product": "delivery",
+            "rate": 20,
+            "min": null,
+            "max": null,
+            "on": null
+          },
+          {
+            "name": "gst",
+            "basis": "tax",
+            "side": "both",
+            "product": "any",
+            "rate": 0.18,
+            "min": null,
+            "max": null,
+            "on": [
+              "brokerage"
+            ]
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "schedule": "upstox_in_etf",
+    "omitted": ["DP charge on delivery sells", "contract-note rounding", "ETF brokerage taken from the equity tariff (the broker publishes no separate ETF line)"],
+    "country": "IN",
+    "segment": "EQ",
+    "currency": "INR",
+    "broker": "upstox",
+    "classes": ["equity_etf", "other_etf"],
+    "rate_sets": [
+      {
+        "effective_from": "2026-10-24",
+        "source": "ETF units (equity_etf, other_etf) at the published equity delivery/intraday brokerage, owner ruling 2026-10-25 (the tariff page checked 2026-10-25 states no separate ETF line) ; Upstox published tariff (https://upstox.com/brokerage-charges/), verified 2026-10-24 ; GST 18% (9% CGST + 9% SGST) on financial services, SAC 9971 (CBIC Notification 11/2017-Central Tax (Rate)); levied on brokerage + exchange txn + SEBI fee + IPFT (https://zerodha.com/charges/)",
+        "charges": [
+          {
+            "name": "brokerage",
+            "basis": "turnover",
+            "side": "both",
+            "product": "intraday",
+            "rate": 0.001,
+            "min": null,
+            "max": 20,
+            "on": null
+          },
+          {
+            "name": "brokerage",
+            "basis": "per_order",
+            "side": "both",
+            "product": "delivery",
+            "rate": 20,
+            "min": null,
+            "max": null,
+            "on": null
+          },
+          {
+            "name": "gst",
+            "basis": "tax",
+            "side": "both",
+            "product": "any",
+            "rate": 0.18,
+            "min": null,
+            "max": null,
+            "on": [
+              "brokerage"
+            ]
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "schedule": "upstox_in_fut",
+    "omitted": ["contract-note rounding"],
+    "country": "IN",
+    "segment": "FUT",
+    "currency": "INR",
+    "broker": "upstox",
+    "rate_sets": [
+      {
+        "effective_from": "2026-10-24",
+        "source": "Upstox published tariff (https://upstox.com/brokerage-charges/), verified 2026-10-24 ; GST 18% (9% CGST + 9% SGST) on financial services, SAC 9971 (CBIC Notification 11/2017-Central Tax (Rate)); levied on brokerage + exchange txn + SEBI fee + IPFT (https://zerodha.com/charges/)",
+        "charges": [
+          {
+            "name": "brokerage",
+            "basis": "turnover",
+            "side": "both",
+            "product": "any",
+            "rate": 0.0005,
+            "min": null,
+            "max": 20,
+            "on": null
+          },
+          {
+            "name": "gst",
+            "basis": "tax",
+            "side": "both",
+            "product": "any",
+            "rate": 0.18,
+            "min": null,
+            "max": null,
+            "on": [
+              "brokerage"
+            ]
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "schedule": "upstox_in_opt",
+    "omitted": ["contract-note rounding"],
+    "country": "IN",
+    "segment": "OPT",
+    "currency": "INR",
+    "broker": "upstox",
+    "rate_sets": [
+      {
+        "effective_from": "2026-10-24",
+        "source": "Upstox published tariff (https://upstox.com/brokerage-charges/), verified 2026-10-24 ; GST 18% (9% CGST + 9% SGST) on financial services, SAC 9971 (CBIC Notification 11/2017-Central Tax (Rate)); levied on brokerage + exchange txn + SEBI fee + IPFT (https://zerodha.com/charges/)",
+        "charges": [
+          {
+            "name": "brokerage",
+            "basis": "per_order",
+            "side": "both",
+            "product": "any",
+            "rate": 20,
+            "min": null,
+            "max": null,
+            "on": null
+          },
+          {
+            "name": "gst",
+            "basis": "tax",
+            "side": "both",
+            "product": "any",
+            "rate": 0.18,
+            "min": null,
+            "max": null,
+            "on": [
+              "brokerage"
+            ]
+          }
+        ]
+      }
+    ]
+  }
+]

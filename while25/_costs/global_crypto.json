@@ -1,0 +1,18 @@
+{
+  "_doc": "Explicit, sourced 'no statutory charges' for Binance global spot (country GLOBAL, the market the canonical ids carry), so a missing schedule can always mean refuse. Binance's fee schedule and its spot-fee FAQ list the trading fee alone: no exchange transaction tax and no regulator fee is collected at the venue (a trader's own tax on gains is not a transaction charge).",
+  "schedule": "global_crypto",
+  "country": "GLOBAL",
+  "segment": "CRYPTO",
+  "currency": "USDT",
+  "broker": null,
+  "exchanges": [
+    "CRYPTO"
+  ],
+  "rate_sets": [
+    {
+      "effective_from": "2026-11-04",
+      "source": "No statutory transaction charge on Binance global spot: the fee schedule (https://www.binance.com/en/fee/schedule) and the spot-fee FAQ (https://www.binance.com/en-NZ/support/faq/what-is-binance-spot-trading-fee-and-how-to-calculate-e85d6e703b874674840122196b89780a) state the trading fee as the only charge on a fill; read 2026-11-04",
+      "charges": []
+    }
+  ]
+}

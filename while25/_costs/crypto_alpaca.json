@@ -1,0 +1,27 @@
+{
+  "_doc": "Alpaca crypto: the only charge is Alpaca's maker/taker fee. Tier 1 taker rate (a market fill removes liquidity); maker 0.15% and volume tiers are not modelled.",
+  "schedule": "alpaca_us_crypto",
+  "omitted": ["the maker rate (0.15%) and volume tiers: every fill is costed at the tier-1 taker rate"],
+  "country": "US",
+  "segment": "CRYPTO",
+  "currency": "USD",
+  "broker": "alpaca",
+  "rate_sets": [
+    {
+      "effective_from": "2026-10-24",
+      "source": "Alpaca crypto fee tier 1 (30-day volume $0-100k), taker 0.25% (https://docs.alpaca.markets/docs/crypto-fees), verified 2026-10-24",
+      "charges": [
+        {
+          "name": "commission",
+          "basis": "turnover",
+          "side": "both",
+          "product": "any",
+          "rate": 0.0025,
+          "min": null,
+          "max": null,
+          "on": null
+        }
+      ]
+    }
+  ]
+}

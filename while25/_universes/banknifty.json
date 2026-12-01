@@ -1,0 +1,80 @@
+{
+ "index": "banknifty",
+ "name": "NIFTY BANK",
+ "country": "IN",
+ "as_of": "2026-09-11",
+ "source": "https://archives.nseindia.com/content/indices/ind_niftybanklist.csv",
+ "count": 14,
+ "rows": [
+  {
+   "symbol": "AUBANK",
+   "name": "AU Small Finance Bank Ltd.",
+   "canonical_id": "EQ:IN:AUBANK"
+  },
+  {
+   "symbol": "AXISBANK",
+   "name": "Axis Bank Ltd.",
+   "canonical_id": "EQ:IN:AXISBANK"
+  },
+  {
+   "symbol": "BANKBARODA",
+   "name": "Bank of Baroda",
+   "canonical_id": "EQ:IN:BANKBARODA"
+  },
+  {
+   "symbol": "CANBK",
+   "name": "Canara Bank",
+   "canonical_id": "EQ:IN:CANBK"
+  },
+  {
+   "symbol": "FEDERALBNK",
+   "name": "Federal Bank Ltd.",
+   "canonical_id": "EQ:IN:FEDERALBNK"
+  },
+  {
+   "symbol": "HDFCBANK",
+   "name": "HDFC Bank Ltd.",
+   "canonical_id": "EQ:IN:HDFCBANK"
+  },
+  {
+   "symbol": "ICICIBANK",
+   "name": "ICICI Bank Ltd.",
+   "canonical_id": "EQ:IN:ICICIBANK"
+  },
+  {
+   "symbol": "IDFCFIRSTB",
+   "name": "IDFC First Bank Ltd.",
+   "canonical_id": "EQ:IN:IDFCFIRSTB"
+  },
+  {
+   "symbol": "INDUSINDBK",
+   "name": "IndusInd Bank Ltd.",
+   "canonical_id": "EQ:IN:INDUSINDBK"
+  },
+  {
+   "symbol": "KOTAKBANK",
+   "name": "Kotak Mahindra Bank Ltd.",
+   "canonical_id": "EQ:IN:KOTAKBANK"
+  },
+  {
+   "symbol": "PNB",
+   "name": "Punjab National Bank",
+   "canonical_id": "EQ:IN:PNB"
+  },
+  {
+   "symbol": "SBIN",
+   "name": "State Bank of India",
+   "canonical_id": "EQ:IN:SBIN"
+  },
+  {
+   "symbol": "UNIONBANK",
+   "name": "Union Bank of India",
+   "canonical_id": "EQ:IN:UNIONBANK"
+  },
+  {
+   "symbol": "YESBANK",
+   "name": "Yes Bank Ltd.",
+   "canonical_id": "EQ:IN:YESBANK"
+  }
+ ]
+}

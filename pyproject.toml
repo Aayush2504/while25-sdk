@@ -1,0 +1,44 @@
+# Packaging for the `while25` SDK ONLY. The terminal's runtime, which hosts
+# user code, is deliberately not packaged: it needs protobuf and generated
+# stubs that nobody writing a strategy has any use for.
+#
+# The SDK has ZERO runtime dependencies. That is the property that makes
+# `pip install while25` useful without a terminal: an author can write and
+# unit-test a Strategy on a plain Python install, then run it in While25. The
+# runtime imports `while25`, never the other way round — verified by
+# tests/test_sdk_packaging.py, because a single stray import would silently
+# reintroduce the coupling.
+[build-system]
+requires = ["setuptools>=68"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "while25"
+version = "0.1.0"
+description = "The While25 Python SDK — write strategies, indicators, monitors and apps for the While25 terminal."
+readme = "README.md"
+requires-python = ">=3.11"          # tomllib, and `X | None` without a __future__ import
+license = { text = "Apache-2.0" }
+authors = [{ name = "While25" }]
+keywords = ["trading", "quant", "strategy", "backtesting", "while25"]
+classifiers = [
+  "Development Status :: 3 - Alpha",
+  "Intended Audience :: Financial and Insurance Industry",
+  "Programming Language :: Python :: 3.11",
+  "Programming Language :: Python :: 3.12",
+  "Topic :: Office/Business :: Financial :: Investment",
+]
+dependencies = []                    # deliberately empty — see the header
+
+[project.optional-dependencies]
+# `while25.report` renders PDFs with these; the SDK itself still needs nothing.
+report = ["reportlab>=4.2", "matplotlib>=3.9", "pandas>=2.0"]
+
+[project.urls]
+Homepage = "https://while25.com"
+
+[tool.setuptools]
+packages = ["while25"]
+
+[tool.setuptools.package-data]
+while25 = ["fonts/*.ttf", "fonts/*.txt", "_costs/*.json", "_costs/brokers/*.json", "_universes/*.json"]

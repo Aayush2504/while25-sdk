@@ -1,0 +1,34 @@
+[
+  {
+    "_doc": "Coinbase Advanced (the Advanced Trade API orders the terminal sends): the only charge is Coinbase's trading fee. Intro tier (30-day spot volume from $0), costed at its TAKER rate on every fill (a market fill removes liquidity); the maker rate, the volume tiers and the stablecoin pairs' own rates are not modelled. Coinbase states its rates are not the same in every region: these are the rates on the fee page the account owner read.",
+    "schedule": "coinbase_us_crypto",
+    "omitted": [
+      "the maker rate (Intro 0.50%): every fill is costed at the Intro taker rate",
+      "volume tiers Advanced 1 to VIP 8 (from $10K 30-day spot volume: Advanced 1 0.35% / 0.75%, Advanced 2 0.15% / 0.30%, Advanced 3 0.10% / 0.15%, VIP 1 0.06% / 0.10% ... VIP 8 0.00% / 0.02%)",
+      "stablecoin pairs (USDT-USDC, USDC-EUR, DAI-USD and the others Coinbase lists: maker 0.000%, taker 0.001%; USDT-USD 0.005% / 0.010%): costed at the Intro taker rate",
+      "regional rate tables: Coinbase states its fees differ by region"
+    ],
+    "country": "US",
+    "segment": "CRYPTO",
+    "currency": "USD",
+    "broker": "coinbase",
+    "rate_sets": [
+      {
+        "effective_from": "2026-11-04",
+        "source": "Coinbase Advanced fee page (coinbase.com/advanced-fees), Fees tab, Spot, Intro tier (30-day spot volume from $0): maker 0.5000%, taker 0.9000%; read from the page as shown to the account owner (screenshots, 2026-11-04)",
+        "charges": [
+          {
+            "name": "commission",
+            "basis": "turnover",
+            "side": "both",
+            "product": "any",
+            "rate": 0.009,
+            "min": null,
+            "max": null,
+            "on": null
+          }
+        ]
+      }
+    ]
+  }
+]

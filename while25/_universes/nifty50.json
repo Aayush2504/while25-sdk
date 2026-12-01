@@ -1,0 +1,260 @@
+{
+ "index": "nifty50",
+ "name": "NIFTY 50",
+ "country": "IN",
+ "as_of": "2026-09-11",
+ "source": "https://archives.nseindia.com/content/indices/ind_nifty50list.csv",
+ "count": 50,
+ "rows": [
+  {
+   "symbol": "ADANIENT",
+   "name": "Adani Enterprises Ltd.",
+   "canonical_id": "EQ:IN:ADANIENT"
+  },
+  {
+   "symbol": "ADANIPORTS",
+   "name": "Adani Ports and Special Economic Zone Ltd.",
+   "canonical_id": "EQ:IN:ADANIPORTS"
+  },
+  {
+   "symbol": "APOLLOHOSP",
+   "name": "Apollo Hospitals Enterprise Ltd.",
+   "canonical_id": "EQ:IN:APOLLOHOSP"
+  },
+  {
+   "symbol": "ASIANPAINT",
+   "name": "Asian Paints Ltd.",
+   "canonical_id": "EQ:IN:ASIANPAINT"
+  },
+  {
+   "symbol": "AXISBANK",
+   "name": "Axis Bank Ltd.",
+   "canonical_id": "EQ:IN:AXISBANK"
+  },
+  {
+   "symbol": "BAJAJ-AUTO",
+   "name": "Bajaj Auto Ltd.",
+   "canonical_id": "EQ:IN:BAJAJ-AUTO"
+  },
+  {
+   "symbol": "BAJAJFINSV",
+   "name": "Bajaj Finserv Ltd.",
+   "canonical_id": "EQ:IN:BAJAJFINSV"
+  },
+  {
+   "symbol": "BAJFINANCE",
+   "name": "Bajaj Finance Ltd.",
+   "canonical_id": "EQ:IN:BAJFINANCE"
+  },
+  {
+   "symbol": "BEL",
+   "name": "Bharat Electronics Ltd.",
+   "canonical_id": "EQ:IN:BEL"
+  },
+  {
+   "symbol": "BHARTIARTL",
+   "name": "Bharti Airtel Ltd.",
+   "canonical_id": "EQ:IN:BHARTIARTL"
+  },
+  {
+   "symbol": "CIPLA",
+   "name": "Cipla Ltd.",
+   "canonical_id": "EQ:IN:CIPLA"
+  },
+  {
+   "symbol": "COALINDIA",
+   "name": "Coal India Ltd.",
+   "canonical_id": "EQ:IN:COALINDIA"
+  },
+  {
+   "symbol": "DRREDDY",
+   "name": "Dr. Reddy's Laboratories Ltd.",
+   "canonical_id": "EQ:IN:DRREDDY"
+  },
+  {
+   "symbol": "EICHERMOT",
+   "name": "Eicher Motors Ltd.",
+   "canonical_id": "EQ:IN:EICHERMOT"
+  },
+  {
+   "symbol": "ETERNAL",
+   "name": "Eternal Ltd.",
+   "canonical_id": "EQ:IN:ETERNAL"
+  },
+  {
+   "symbol": "GRASIM",
+   "name": "Grasim Industries Ltd.",
+   "canonical_id": "EQ:IN:GRASIM"
+  },
+  {
+   "symbol": "HCLTECH",
+   "name": "HCL Technologies Ltd.",
+   "canonical_id": "EQ:IN:HCLTECH"
+  },
+  {
+   "symbol": "HDFCBANK",
+   "name": "HDFC Bank Ltd.",
+   "canonical_id": "EQ:IN:HDFCBANK"
+  },
+  {
+   "symbol": "HDFCLIFE",
+   "name": "HDFC Life Insurance Company Ltd.",
+   "canonical_id": "EQ:IN:HDFCLIFE"
+  },
+  {
+   "symbol": "HINDALCO",
+   "name": "Hindalco Industries Ltd.",
+   "canonical_id": "EQ:IN:HINDALCO"
+  },
+  {
+   "symbol": "HINDUNILVR",
+   "name": "Hindustan Unilever Ltd.",
+   "canonical_id": "EQ:IN:HINDUNILVR"
+  },
+  {
+   "symbol": "ICICIBANK",
+   "name": "ICICI Bank Ltd.",
+   "canonical_id": "EQ:IN:ICICIBANK"
+  },
+  {
+   "symbol": "INDIGO",
+   "name": "InterGlobe Aviation Ltd.",
+   "canonical_id": "EQ:IN:INDIGO"
+  },
+  {
+   "symbol": "INFY",
+   "name": "Infosys Ltd.",
+   "canonical_id": "EQ:IN:INFY"
+  },
+  {
+   "symbol": "ITC",
+   "name": "ITC Ltd.",
+   "canonical_id": "EQ:IN:ITC"
+  },
+  {
+   "symbol": "JIOFIN",
+   "name": "Jio Financial Services Ltd.",
+   "canonical_id": "EQ:IN:JIOFIN"
+  },
+  {
+   "symbol": "JSWSTEEL",
+   "name": "JSW Steel Ltd.",
+   "canonical_id": "EQ:IN:JSWSTEEL"
+  },
+  {
+   "symbol": "KOTAKBANK",
+   "name": "Kotak Mahindra Bank Ltd.",
+   "canonical_id": "EQ:IN:KOTAKBANK"
+  },
+  {
+   "symbol": "LT",
+   "name": "Larsen & Toubro Ltd.",
+   "canonical_id": "EQ:IN:LT"
+  },
+  {
+   "symbol": "M&M",
+   "name": "Mahindra & Mahindra Ltd.",
+   "canonical_id": "EQ:IN:M&M"
+  },
+  {
+   "symbol": "MARUTI",
+   "name": "Maruti Suzuki India Ltd.",
+   "canonical_id": "EQ:IN:MARUTI"
+  },
+  {
+   "symbol": "MAXHEALTH",
+   "name": "Max Healthcare Institute Ltd.",
+   "canonical_id": "EQ:IN:MAXHEALTH"
+  },
+  {
+   "symbol": "NESTLEIND",
+   "name": "Nestle India Ltd.",
+   "canonical_id": "EQ:IN:NESTLEIND"
+  },
+  {
+   "symbol": "NTPC",
+   "name": "NTPC Ltd.",
+   "canonical_id": "EQ:IN:NTPC"
+  },
+  {
+   "symbol": "ONGC",
+   "name": "Oil & Natural Gas Corporation Ltd.",
+   "canonical_id": "EQ:IN:ONGC"
+  },
+  {
+   "symbol": "POWERGRID",
+   "name": "Power Grid Corporation of India Ltd.",
+   "canonical_id": "EQ:IN:POWERGRID"
+  },
+  {
+   "symbol": "RELIANCE",
+   "name": "Reliance Industries Ltd.",
+   "canonical_id": "EQ:IN:RELIANCE"
+  },
+  {
+   "symbol": "SBILIFE",
+   "name": "SBI Life Insurance Company Ltd.",
+   "canonical_id": "EQ:IN:SBILIFE"
+  },
+  {
+   "symbol": "SBIN",
+   "name": "State Bank of India",
+   "canonical_id": "EQ:IN:SBIN"
+  },
+  {
+   "symbol": "SHRIRAMFIN",
+   "name": "Shriram Finance Ltd.",
+   "canonical_id": "EQ:IN:SHRIRAMFIN"
+  },
+  {
+   "symbol": "SUNPHARMA",
+   "name": "Sun Pharmaceutical Industries Ltd.",
+   "canonical_id": "EQ:IN:SUNPHARMA"
+  },
+  {
+   "symbol": "TATACONSUM",
+   "name": "Tata Consumer Products Ltd.",
+   "canonical_id": "EQ:IN:TATACONSUM"
+  },
+  {
+   "symbol": "TATASTEEL",
+   "name": "Tata Steel Ltd.",
+   "canonical_id": "EQ:IN:TATASTEEL"
+  },
+  {
+   "symbol": "TCS",
+   "name": "Tata Consultancy Services Ltd.",
+   "canonical_id": "EQ:IN:TCS"
+  },
+  {
+   "symbol": "TECHM",
+   "name": "Tech Mahindra Ltd.",
+   "canonical_id": "EQ:IN:TECHM"
+  },
+  {
+   "symbol": "TITAN",
+   "name": "Titan Company Ltd.",
+   "canonical_id": "EQ:IN:TITAN"
+  },
+  {
+   "symbol": "TMPV",
+   "name": "Tata Motors Passenger Vehicles Ltd.",
+   "canonical_id": "EQ:IN:TMPV"
+  },
+  {
+   "symbol": "TRENT",
+   "name": "Trent Ltd.",
+   "canonical_id": "EQ:IN:TRENT"
+  },
+  {
+   "symbol": "ULTRACEMCO",
+   "name": "UltraTech Cement Ltd.",
+   "canonical_id": "EQ:IN:ULTRACEMCO"
+  },
+  {
+   "symbol": "WIPRO",
+   "name": "Wipro Ltd.",
+   "canonical_id": "EQ:IN:WIPRO"
+  }
+ ]
+}

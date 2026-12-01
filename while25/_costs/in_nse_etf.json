@@ -1,0 +1,352 @@
+[
+  {
+    "_doc": "Statutory + exchange charges on NSE units of an equity oriented ETF (in_nse_eq's non_equity list, class equity_etf: NSE's ETF list states the underlying as EQUITY). Brokerage lives in brokers/*.json under the same class.",
+    "schedule": "in_nse_eq_etf",
+    "omitted": ["contract-note rounding"],
+    "country": "IN",
+    "segment": "EQ",
+    "currency": "INR",
+    "broker": null,
+    "exchanges": ["NSE"],
+    "classes": ["equity_etf"],
+    "rate_sets": [
+      {
+        "effective_from": "2024-10-01",
+        "source": "NSE transaction charges: NSE/FA/64232 (2024-09-27), Cash Market Rs 2.97 each side per lakh of traded value w.e.f. 2024-10-01, uniform per SEBI/HO/MRD/TPD-1/P/CIR/2024/92 (https://nsearchives.nseindia.com/content/circulars/FA64232.pdf); IPFT Rs 10/crore per NSE/FA/56129 (https://nsearchives.nseindia.com/content/circulars/FA56129.pdf), restated as the existing outflow in NSE/FA/73061 (https://nsearchives.nseindia.com/content/circulars/FA73061.pdf); ETF units trade in NSE's Cash Market segment (NSE ETF security list, https://nsearchives.nseindia.com/content/equities/eq_etfseclist.csv), so the Cash Market rate applies; a broker's ETF note states the same rate for an ETF (https://support.zerodha.com/category/account-opening/charges-at-zerodha/articles/what-are-the-charges-for-trading-in-liquidbees) ; STT on a unit of an equity oriented fund: purchase NIL; sale settled by delivery 0.001 per cent (seller); sale settled otherwise 0.025 per cent (seller): Finance (No. 2) Act 2004 s.98 table rows 2A and 3, per NSE/FATAX/63809 (2024-09-09, https://nsearchives.nseindia.com/content/circulars/FATAX63809.pdf), purchase NIL per https://www.nseindia.com/static/invest/first-time-investor-sebi-turnover-fees-stt-other-levies ; SEBI turnover fee: Rs 10/crore on securities other than debt securities (NSE, https://www.nseindia.com/static/invest/first-time-investor-sebi-turnover-fees-stt-other-levies) ; stamp duty: Indian Stamp Act 1899 Sch. I as amended by Finance Act 2019, w.e.f. 2020-07-01: transfer of a security other than a debenture, 0.015% on delivery and 0.003% non-delivery, buyer (https://www.nseindia.com/static/invest/first-time-investor-stamp-duty-charges-taxes) ; GST 18% (9% CGST + 9% SGST) on financial services, SAC 9971 (CBIC Notification 11/2017-Central Tax (Rate)); levied on exchange txn + SEBI fee + IPFT (https://www.nseindia.com/static/invest/first-time-investor-sebi-turnover-fees-stt-other-levies)",
+        "charges": [
+          {
+            "name": "stt",
+            "basis": "turnover",
+            "side": "sell",
+            "product": "delivery",
+            "rate": 0.00001,
+            "min": null,
+            "max": null,
+            "on": null
+          },
+          {
+            "name": "stt",
+            "basis": "turnover",
+            "side": "sell",
+            "product": "intraday",
+            "rate": 0.00025,
+            "min": null,
+            "max": null,
+            "on": null
+          },
+          {
+            "name": "exchange_txn",
+            "basis": "turnover",
+            "side": "both",
+            "product": "any",
+            "rate": 0.0000297,
+            "min": null,
+            "max": null,
+            "on": null
+          },
+          {
+            "name": "ipft",
+            "basis": "turnover",
+            "side": "both",
+            "product": "any",
+            "rate": 0.000001,
+            "min": null,
+            "max": null,
+            "on": null
+          },
+          {
+            "name": "sebi_fee",
+            "basis": "turnover",
+            "side": "both",
+            "product": "any",
+            "rate": 0.000001,
+            "min": null,
+            "max": null,
+            "on": null
+          },
+          {
+            "name": "stamp_duty",
+            "basis": "turnover",
+            "side": "buy",
+            "product": "delivery",
+            "rate": 0.00015,
+            "min": null,
+            "max": null,
+            "on": null
+          },
+          {
+            "name": "stamp_duty",
+            "basis": "turnover",
+            "side": "buy",
+            "product": "intraday",
+            "rate": 0.00003,
+            "min": null,
+            "max": null,
+            "on": null
+          },
+          {
+            "name": "gst",
+            "basis": "tax",
+            "side": "both",
+            "product": "any",
+            "rate": 0.18,
+            "min": null,
+            "max": null,
+            "on": ["exchange_txn", "ipft", "sebi_fee"]
+          }
+        ]
+      },
+      {
+        "effective_from": "2026-03-01",
+        "source": "NSE transaction charges + IPFT: NSE/FA/73061 (2026-02-27), Cash Market Rs 306.99 + IPFT Rs 0.01 per crore each side w.e.f. 2026-03-01 (https://nsearchives.nseindia.com/content/circulars/FA73061.pdf); ETF units trade in NSE's Cash Market segment (NSE ETF security list, https://nsearchives.nseindia.com/content/equities/eq_etfseclist.csv), so the Cash Market rate applies; a broker's ETF note states the same rate for an ETF (https://support.zerodha.com/category/account-opening/charges-at-zerodha/articles/what-are-the-charges-for-trading-in-liquidbees) ; STT on a unit of an equity oriented fund: purchase NIL; sale settled by delivery 0.001 per cent (seller); sale settled otherwise 0.025 per cent (seller): Finance (No. 2) Act 2004 s.98 table rows 2A and 3, per NSE/FATAX/63809 (2024-09-09, https://nsearchives.nseindia.com/content/circulars/FATAX63809.pdf) and unchanged from 2026-04-01 in NSE/FATAX/73524 (2026-03-31, https://nsearchives.nseindia.com/content/circulars/FATAX73524.pdf), purchase NIL per https://www.nseindia.com/static/invest/first-time-investor-sebi-turnover-fees-stt-other-levies ; SEBI turnover fee: Rs 10/crore on securities other than debt securities (NSE, https://www.nseindia.com/static/invest/first-time-investor-sebi-turnover-fees-stt-other-levies) ; stamp duty: Indian Stamp Act 1899 Sch. I as amended by Finance Act 2019, w.e.f. 2020-07-01: transfer of a security other than a debenture, 0.015% on delivery and 0.003% non-delivery, buyer (https://www.nseindia.com/static/invest/first-time-investor-stamp-duty-charges-taxes) ; GST 18% (9% CGST + 9% SGST) on financial services, SAC 9971 (CBIC Notification 11/2017-Central Tax (Rate)); levied on exchange txn + SEBI fee + IPFT (https://www.nseindia.com/static/invest/first-time-investor-sebi-turnover-fees-stt-other-levies)",
+        "charges": [
+          {
+            "name": "stt",
+            "basis": "turnover",
+            "side": "sell",
+            "product": "delivery",
+            "rate": 0.00001,
+            "min": null,
+            "max": null,
+            "on": null
+          },
+          {
+            "name": "stt",
+            "basis": "turnover",
+            "side": "sell",
+            "product": "intraday",
+            "rate": 0.00025,
+            "min": null,
+            "max": null,
+            "on": null
+          },
+          {
+            "name": "exchange_txn",
+            "basis": "turnover",
+            "side": "both",
+            "product": "any",
+            "rate": 0.000030699,
+            "min": null,
+            "max": null,
+            "on": null
+          },
+          {
+            "name": "ipft",
+            "basis": "turnover",
+            "side": "both",
+            "product": "any",
+            "rate": 0.000000001,
+            "min": null,
+            "max": null,
+            "on": null
+          },
+          {
+            "name": "sebi_fee",
+            "basis": "turnover",
+            "side": "both",
+            "product": "any",
+            "rate": 0.000001,
+            "min": null,
+            "max": null,
+            "on": null
+          },
+          {
+            "name": "stamp_duty",
+            "basis": "turnover",
+            "side": "buy",
+            "product": "delivery",
+            "rate": 0.00015,
+            "min": null,
+            "max": null,
+            "on": null
+          },
+          {
+            "name": "stamp_duty",
+            "basis": "turnover",
+            "side": "buy",
+            "product": "intraday",
+            "rate": 0.00003,
+            "min": null,
+            "max": null,
+            "on": null
+          },
+          {
+            "name": "gst",
+            "basis": "tax",
+            "side": "both",
+            "product": "any",
+            "rate": 0.18,
+            "min": null,
+            "max": null,
+            "on": ["exchange_txn", "ipft", "sebi_fee"]
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "_doc": "Statutory + exchange charges on NSE units of a gold, silver or debt ETF (in_nse_eq's non_equity list, class other_etf: NSE's ETF list states the underlying as COMMODITY or DEBT). No STT. Brokerage lives in brokers/*.json under the same class.",
+    "schedule": "in_nse_other_etf",
+    "omitted": ["contract-note rounding"],
+    "country": "IN",
+    "segment": "EQ",
+    "currency": "INR",
+    "broker": null,
+    "exchanges": ["NSE"],
+    "classes": ["other_etf"],
+    "rate_sets": [
+      {
+        "effective_from": "2024-10-01",
+        "source": "NSE transaction charges: NSE/FA/64232 (2024-09-27), Cash Market Rs 2.97 each side per lakh of traded value w.e.f. 2024-10-01, uniform per SEBI/HO/MRD/TPD-1/P/CIR/2024/92 (https://nsearchives.nseindia.com/content/circulars/FA64232.pdf); IPFT Rs 10/crore per NSE/FA/56129 (https://nsearchives.nseindia.com/content/circulars/FA56129.pdf), restated as the existing outflow in NSE/FA/73061 (https://nsearchives.nseindia.com/content/circulars/FA73061.pdf); ETF units trade in NSE's Cash Market segment (NSE ETF security list, https://nsearchives.nseindia.com/content/equities/eq_etfseclist.csv), so the Cash Market rate applies; a broker's ETF note states the same rate for an ETF (https://support.zerodha.com/category/account-opening/charges-at-zerodha/articles/what-are-the-charges-for-trading-in-liquidbees) ; STT: none. The taxable securities transactions are equity shares, units of an equity oriented fund or business trust, and derivatives (Finance (No. 2) Act 2004 s.98 table, per NSE/FATAX/63809, https://nsearchives.nseindia.com/content/circulars/FATAX63809.pdf); a gold, silver or debt ETF unit is none of these (equity oriented fund: s.97(5) -> Income-tax Act 1961 s.112A Explanation (a), at least 65% in listed domestic equity shares) ; SEBI turnover fee: Rs 10/crore on securities other than debt securities (NSE, https://www.nseindia.com/static/invest/first-time-investor-sebi-turnover-fees-stt-other-levies) ; stamp duty: Indian Stamp Act 1899 Sch. I as amended by Finance Act 2019, w.e.f. 2020-07-01: transfer of a security other than a debenture, 0.015% on delivery and 0.003% non-delivery, buyer (https://www.nseindia.com/static/invest/first-time-investor-stamp-duty-charges-taxes) ; GST 18% (9% CGST + 9% SGST) on financial services, SAC 9971 (CBIC Notification 11/2017-Central Tax (Rate)); levied on exchange txn + SEBI fee + IPFT (https://www.nseindia.com/static/invest/first-time-investor-sebi-turnover-fees-stt-other-levies)",
+        "charges": [
+          {
+            "name": "stt",
+            "basis": "turnover",
+            "side": "both",
+            "product": "any",
+            "rate": 0,
+            "min": null,
+            "max": null,
+            "on": null
+          },
+          {
+            "name": "exchange_txn",
+            "basis": "turnover",
+            "side": "both",
+            "product": "any",
+            "rate": 0.0000297,
+            "min": null,
+            "max": null,
+            "on": null
+          },
+          {
+            "name": "ipft",
+            "basis": "turnover",
+            "side": "both",
+            "product": "any",
+            "rate": 0.000001,
+            "min": null,
+            "max": null,
+            "on": null
+          },
+          {
+            "name": "sebi_fee",
+            "basis": "turnover",
+            "side": "both",
+            "product": "any",
+            "rate": 0.000001,
+            "min": null,
+            "max": null,
+            "on": null
+          },
+          {
+            "name": "stamp_duty",
+            "basis": "turnover",
+            "side": "buy",
+            "product": "delivery",
+            "rate": 0.00015,
+            "min": null,
+            "max": null,
+            "on": null
+          },
+          {
+            "name": "stamp_duty",
+            "basis": "turnover",
+            "side": "buy",
+            "product": "intraday",
+            "rate": 0.00003,
+            "min": null,
+            "max": null,
+            "on": null
+          },
+          {
+            "name": "gst",
+            "basis": "tax",
+            "side": "both",
+            "product": "any",
+            "rate": 0.18,
+            "min": null,
+            "max": null,
+            "on": ["exchange_txn", "ipft", "sebi_fee"]
+          }
+        ]
+      },
+      {
+        "effective_from": "2026-03-01",
+        "source": "NSE transaction charges + IPFT: NSE/FA/73061 (2026-02-27), Cash Market Rs 306.99 + IPFT Rs 0.01 per crore each side w.e.f. 2026-03-01 (https://nsearchives.nseindia.com/content/circulars/FA73061.pdf); ETF units trade in NSE's Cash Market segment (NSE ETF security list, https://nsearchives.nseindia.com/content/equities/eq_etfseclist.csv), so the Cash Market rate applies; a broker's ETF note states the same rate for an ETF (https://support.zerodha.com/category/account-opening/charges-at-zerodha/articles/what-are-the-charges-for-trading-in-liquidbees) ; STT: none. The taxable securities transactions are equity shares, units of an equity oriented fund or business trust, and derivatives (Finance (No. 2) Act 2004 s.98 table, per NSE/FATAX/63809, https://nsearchives.nseindia.com/content/circulars/FATAX63809.pdf and unchanged from 2026-04-01 in NSE/FATAX/73524 (2026-03-31, https://nsearchives.nseindia.com/content/circulars/FATAX73524.pdf)); a gold, silver or debt ETF unit is none of these (equity oriented fund: s.97(5) -> Income-tax Act 1961 s.112A Explanation (a), at least 65% in listed domestic equity shares) ; SEBI turnover fee: Rs 10/crore on securities other than debt securities (NSE, https://www.nseindia.com/static/invest/first-time-investor-sebi-turnover-fees-stt-other-levies) ; stamp duty: Indian Stamp Act 1899 Sch. I as amended by Finance Act 2019, w.e.f. 2020-07-01: transfer of a security other than a debenture, 0.015% on delivery and 0.003% non-delivery, buyer (https://www.nseindia.com/static/invest/first-time-investor-stamp-duty-charges-taxes) ; GST 18% (9% CGST + 9% SGST) on financial services, SAC 9971 (CBIC Notification 11/2017-Central Tax (Rate)); levied on exchange txn + SEBI fee + IPFT (https://www.nseindia.com/static/invest/first-time-investor-sebi-turnover-fees-stt-other-levies)",
+        "charges": [
+          {
+            "name": "stt",
+            "basis": "turnover",
+            "side": "both",
+            "product": "any",
+            "rate": 0,
+            "min": null,
+            "max": null,
+            "on": null
+          },
+          {
+            "name": "exchange_txn",
+            "basis": "turnover",
+            "side": "both",
+            "product": "any",
+            "rate": 0.000030699,
+            "min": null,
+            "max": null,
+            "on": null
+          },
+          {
+            "name": "ipft",
+            "basis": "turnover",
+            "side": "both",
+            "product": "any",
+            "rate": 0.000000001,
+            "min": null,
+            "max": null,
+            "on": null
+          },
+          {
+            "name": "sebi_fee",
+            "basis": "turnover",
+            "side": "both",
+            "product": "any",
+            "rate": 0.000001,
+            "min": null,
+            "max": null,
+            "on": null
+          },
+          {
+            "name": "stamp_duty",
+            "basis": "turnover",
+            "side": "buy",
+            "product": "delivery",
+            "rate": 0.00015,
+            "min": null,
+            "max": null,
+            "on": null
+          },
+          {
+            "name": "stamp_duty",
+            "basis": "turnover",
+            "side": "buy",
+            "product": "intraday",
+            "rate": 0.00003,
+            "min": null,
+            "max": null,
+            "on": null
+          },
+          {
+            "name": "gst",
+            "basis": "tax",
+            "side": "both",
+            "product": "any",
+            "rate": 0.18,
+            "min": null,
+            "max": null,
+            "on": ["exchange_txn", "ipft", "sebi_fee"]
+          }
+        ]
+      }
+    ]
+  }
+]

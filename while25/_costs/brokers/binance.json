@@ -1,0 +1,34 @@
+[
+  {
+    "_doc": "Binance global spot: the only charge is Binance's trading fee, Regular User tier (30-day volume under 1,000,000 USD), maker 0.100% and taker 0.100% — one rate, so no maker/taker split is lost. Binance charges the fee in the asset RECEIVED (a BUY's fee comes off the base coin, a SELL's off the quote); costed here as a percentage of the turnover in the schedule currency, which is the same figure for a pair quoted in USDT. The 25% BNB discount is not modelled (BNB fees are kept out, never guessed).",
+    "schedule": "binance_global_crypto",
+    "omitted": [
+      "the 25% BNB fee discount (BNB fees are kept out, never guessed)",
+      "VIP volume tiers above the Regular User tier",
+      "promotional taker rates on some pairs (USDC-quoted pairs: taker 0.095%)",
+      "a pair quoted in another asset than USDT: the percentage is the same, but the figure is in that quote asset while the schedule labels it USDT"
+    ],
+    "country": "GLOBAL",
+    "segment": "CRYPTO",
+    "currency": "USDT",
+    "broker": "binance",
+    "rate_sets": [
+      {
+        "effective_from": "2026-11-04",
+        "source": "Binance spot fee schedule, Regular User row (30D volume < 1,000,000 USD or >= 0 BNB): maker 0.100% / taker 0.100% (https://www.binance.com/en/fee/schedule); fee taken in the asset received per https://www.binance.com/en-NZ/support/faq/what-is-binance-spot-trading-fee-and-how-to-calculate-e85d6e703b874674840122196b89780a; both read 2026-11-04",
+        "charges": [
+          {
+            "name": "commission",
+            "basis": "turnover",
+            "side": "both",
+            "product": "any",
+            "rate": 0.001,
+            "min": null,
+            "max": null,
+            "on": null
+          }
+        ]
+      }
+    ]
+  }
+]

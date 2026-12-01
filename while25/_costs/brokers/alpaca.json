@@ -1,0 +1,96 @@
+[
+  {
+    "_doc": "Retail self-directed account: no commission. Elite Smart Router and non-retail flow tariffs are not modelled.",
+    "schedule": "alpaca_us_eq",
+    "omitted": ["rounding to the cent", "Elite Smart Router and non-retail tariffs"],
+    "country": "US",
+    "segment": "EQ",
+    "currency": "USD",
+    "broker": "alpaca",
+    "rate_sets": [
+      {
+        "effective_from": "2026-10-24",
+        "source": "Alpaca Brokerage Fee Schedule (https://files.alpaca.markets/disclosures/library/BrokFeeSched.pdf), verified 2026-10-24",
+        "charges": [
+          {
+            "name": "commission",
+            "basis": "per_order",
+            "side": "both",
+            "product": "any",
+            "rate": 0,
+            "min": null,
+            "max": null,
+            "on": null
+          },
+          {
+            "name": "cat_fee",
+            "basis": "per_share",
+            "side": "both",
+            "product": "any",
+            "rate": 0.000003,
+            "min": null,
+            "max": null,
+            "on": null
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "_doc": "Equity options, retail. Index options (USD 0.50/contract + per-symbol exchange fees) are not modelled. CAT is USD 0.000003 per executed equivalent share x 100 shares/contract.",
+    "schedule": "alpaca_us_opt",
+    "omitted": ["rounding to the cent", "index options (USD 0.50/contract plus per-symbol exchange fees)"],
+    "country": "US",
+    "segment": "OPT",
+    "currency": "USD",
+    "broker": "alpaca",
+    "rate_sets": [
+      {
+        "effective_from": "2026-10-24",
+        "source": "Alpaca Brokerage Fee Schedule (https://files.alpaca.markets/disclosures/library/BrokFeeSched.pdf), verified 2026-10-24",
+        "charges": [
+          {
+            "name": "commission",
+            "basis": "per_contract",
+            "side": "both",
+            "product": "any",
+            "rate": 0,
+            "min": null,
+            "max": null,
+            "on": null
+          },
+          {
+            "name": "orf",
+            "basis": "per_contract",
+            "side": "both",
+            "product": "any",
+            "rate": 0.015,
+            "min": null,
+            "max": null,
+            "on": null
+          },
+          {
+            "name": "occ_clearing",
+            "basis": "per_contract",
+            "side": "both",
+            "product": "any",
+            "rate": 0.025,
+            "min": null,
+            "max": null,
+            "on": null
+          },
+          {
+            "name": "cat_fee",
+            "basis": "per_contract",
+            "side": "both",
+            "product": "any",
+            "rate": 0.0003,
+            "min": null,
+            "max": null,
+            "on": null
+          }
+        ]
+      }
+    ]
+  }
+]

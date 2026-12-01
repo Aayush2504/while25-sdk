@@ -1,0 +1,11 @@
+# The minimum a plugin needs. Copy this directory, rename it, and install it
+# from the terminal's plugin panel.
+name = "sensex-pulse"          # lowercase, becomes the folder under plugins/
+version = "1.0.0"              # required: an unversioned plugin cannot be upgraded
+entrypoint = "main.py"         # run on install, and whenever you re-run it
+label = "Sensex Pulse"
+description = "A worked example: a scheduled app with its own panel."
+
+# Libraries beyond the core set. The terminal checks these BEFORE installing and
+# refuses with the names it could not satisfy, so a user never sees ImportError.
+requires = []

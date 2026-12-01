@@ -1,0 +1,39 @@
+[
+  {
+    "_doc": "IBKR Pro Fixed only. The published 1%-of-trade-value per-order cap is not expressible (max is an absolute amount) and is omitted: commission is overstated when price < USD 0.50. IBKR Pro Tiered and US options (premium-banded per-contract rate) are not modelled.",
+    "schedule": "ibkr_us_eq",
+    "omitted": ["IBKR Pro Tiered pricing", "the 1%-of-trade-value per-order commission cap"],
+    "country": "US",
+    "segment": "EQ",
+    "currency": "USD",
+    "broker": "ibkr",
+    "rate_sets": [
+      {
+        "effective_from": "2026-10-24",
+        "source": "IBKR Pro Fixed, US stocks: USD 0.005/share, min USD 1.00/order (exchange + clearing fees included); FINRA CAT USD 0.000003/share (https://www.interactivebrokers.com/en/pricing/commissions-stocks.php), verified 2026-10-24",
+        "charges": [
+          {
+            "name": "commission",
+            "basis": "per_share",
+            "side": "both",
+            "product": "any",
+            "rate": 0.005,
+            "min": 1.0,
+            "max": null,
+            "on": null
+          },
+          {
+            "name": "cat_fee",
+            "basis": "per_share",
+            "side": "both",
+            "product": "any",
+            "rate": 0.000003,
+            "min": null,
+            "max": null,
+            "on": null
+          }
+        ]
+      }
+    ]
+  }
+]

@@ -1,0 +1,450 @@
+[
+  {
+    "_doc": "NSE equity futures (NFO), any broker. STT on futures sale: 0.02% from 2024-10-01, 0.05% from 2026-04-01.",
+    "schedule": "in_nse_fut",
+    "omitted": ["contract-note rounding"],
+    "country": "IN",
+    "segment": "FUT",
+    "currency": "INR",
+    "broker": null,
+    "exchanges": [
+      "NFO"
+    ],
+    "rate_sets": [
+      {
+        "effective_from": "2024-10-01",
+        "source": "NSE transaction charges: NSE/FA/64323 (2024-09-27), uniform per SEBI/HO/MRD/TPD-1/P/CIR/2024/92; IPFT per NSE/FA/56129 (https://nsearchives.nseindia.com/content/circulars/FA56129.pdf); both restated as the existing outflow in NSE/FA/73061 (https://nsearchives.nseindia.com/content/circulars/FA73061.pdf) ; STT: NSE/FATAX/63809 (2024-09-09), Finance (No. 2) Act 2024, w.e.f. 2024-10-01; rates to 2026-03-31 restated in NSE/FATAX/73524 (https://nsearchives.nseindia.com/content/circulars/FATAX73524.pdf) ; SEBI turnover fee Rs 10/crore (SEBI (Stock Brokers) Regulations fee schedule; as levied per https://zerodha.com/charges/ and https://upstox.com/brokerage-charges/) ; Indian Stamp Act 1899 Sch. I as amended by Finance Act 2019, w.e.f. 2020-07-01 (https://www.nseindia.com/static/invest/first-time-investor-stamp-duty-charges-taxes) ; GST 18% (9% CGST + 9% SGST) on financial services, SAC 9971 (CBIC Notification 11/2017-Central Tax (Rate)); levied on brokerage + exchange txn + SEBI fee + IPFT (https://zerodha.com/charges/)",
+        "charges": [
+          {
+            "name": "stt",
+            "basis": "turnover",
+            "side": "sell",
+            "product": "any",
+            "rate": 0.0002,
+            "min": null,
+            "max": null,
+            "on": null
+          },
+          {
+            "name": "exchange_txn",
+            "basis": "turnover",
+            "side": "both",
+            "product": "any",
+            "rate": 0.0000173,
+            "min": null,
+            "max": null,
+            "on": null
+          },
+          {
+            "name": "ipft",
+            "basis": "turnover",
+            "side": "both",
+            "product": "any",
+            "rate": 0.000001,
+            "min": null,
+            "max": null,
+            "on": null
+          },
+          {
+            "name": "sebi_fee",
+            "basis": "turnover",
+            "side": "both",
+            "product": "any",
+            "rate": 0.000001,
+            "min": null,
+            "max": null,
+            "on": null
+          },
+          {
+            "name": "stamp_duty",
+            "basis": "turnover",
+            "side": "buy",
+            "product": "any",
+            "rate": 0.00002,
+            "min": null,
+            "max": null,
+            "on": null
+          },
+          {
+            "name": "gst",
+            "basis": "tax",
+            "side": "both",
+            "product": "any",
+            "rate": 0.18,
+            "min": null,
+            "max": null,
+            "on": [
+              "exchange_txn",
+              "ipft",
+              "sebi_fee"
+            ]
+          }
+        ]
+      },
+      {
+        "effective_from": "2026-03-01",
+        "source": "NSE transaction charges + IPFT: NSE/FA/73061 (2026-02-27), w.e.f. 2026-03-01 (https://nsearchives.nseindia.com/content/circulars/FA73061.pdf) ; STT: NSE/FATAX/63809 (2024-09-09), Finance (No. 2) Act 2024, w.e.f. 2024-10-01; rates to 2026-03-31 restated in NSE/FATAX/73524 (https://nsearchives.nseindia.com/content/circulars/FATAX73524.pdf) ; SEBI turnover fee Rs 10/crore (SEBI (Stock Brokers) Regulations fee schedule; as levied per https://zerodha.com/charges/ and https://upstox.com/brokerage-charges/) ; Indian Stamp Act 1899 Sch. I as amended by Finance Act 2019, w.e.f. 2020-07-01 (https://www.nseindia.com/static/invest/first-time-investor-stamp-duty-charges-taxes) ; GST 18% (9% CGST + 9% SGST) on financial services, SAC 9971 (CBIC Notification 11/2017-Central Tax (Rate)); levied on brokerage + exchange txn + SEBI fee + IPFT (https://zerodha.com/charges/)",
+        "charges": [
+          {
+            "name": "stt",
+            "basis": "turnover",
+            "side": "sell",
+            "product": "any",
+            "rate": 0.0002,
+            "min": null,
+            "max": null,
+            "on": null
+          },
+          {
+            "name": "exchange_txn",
+            "basis": "turnover",
+            "side": "both",
+            "product": "any",
+            "rate": 0.000018299,
+            "min": null,
+            "max": null,
+            "on": null
+          },
+          {
+            "name": "ipft",
+            "basis": "turnover",
+            "side": "both",
+            "product": "any",
+            "rate": 0.000000001,
+            "min": null,
+            "max": null,
+            "on": null
+          },
+          {
+            "name": "sebi_fee",
+            "basis": "turnover",
+            "side": "both",
+            "product": "any",
+            "rate": 0.000001,
+            "min": null,
+            "max": null,
+            "on": null
+          },
+          {
+            "name": "stamp_duty",
+            "basis": "turnover",
+            "side": "buy",
+            "product": "any",
+            "rate": 0.00002,
+            "min": null,
+            "max": null,
+            "on": null
+          },
+          {
+            "name": "gst",
+            "basis": "tax",
+            "side": "both",
+            "product": "any",
+            "rate": 0.18,
+            "min": null,
+            "max": null,
+            "on": [
+              "exchange_txn",
+              "ipft",
+              "sebi_fee"
+            ]
+          }
+        ]
+      },
+      {
+        "effective_from": "2026-04-01",
+        "source": "STT: NSE/FATAX/73524 (2026-03-31), Finance Act 2026, w.e.f. 2026-04-01 (https://nsearchives.nseindia.com/content/circulars/FATAX73524.pdf) ; NSE transaction charges + IPFT: NSE/FA/73061 (2026-02-27), w.e.f. 2026-03-01 (https://nsearchives.nseindia.com/content/circulars/FA73061.pdf) ; SEBI turnover fee Rs 10/crore (SEBI (Stock Brokers) Regulations fee schedule; as levied per https://zerodha.com/charges/ and https://upstox.com/brokerage-charges/) ; Indian Stamp Act 1899 Sch. I as amended by Finance Act 2019, w.e.f. 2020-07-01 (https://www.nseindia.com/static/invest/first-time-investor-stamp-duty-charges-taxes) ; GST 18% (9% CGST + 9% SGST) on financial services, SAC 9971 (CBIC Notification 11/2017-Central Tax (Rate)); levied on brokerage + exchange txn + SEBI fee + IPFT (https://zerodha.com/charges/)",
+        "charges": [
+          {
+            "name": "stt",
+            "basis": "turnover",
+            "side": "sell",
+            "product": "any",
+            "rate": 0.0005,
+            "min": null,
+            "max": null,
+            "on": null
+          },
+          {
+            "name": "exchange_txn",
+            "basis": "turnover",
+            "side": "both",
+            "product": "any",
+            "rate": 0.000018299,
+            "min": null,
+            "max": null,
+            "on": null
+          },
+          {
+            "name": "ipft",
+            "basis": "turnover",
+            "side": "both",
+            "product": "any",
+            "rate": 0.000000001,
+            "min": null,
+            "max": null,
+            "on": null
+          },
+          {
+            "name": "sebi_fee",
+            "basis": "turnover",
+            "side": "both",
+            "product": "any",
+            "rate": 0.000001,
+            "min": null,
+            "max": null,
+            "on": null
+          },
+          {
+            "name": "stamp_duty",
+            "basis": "turnover",
+            "side": "buy",
+            "product": "any",
+            "rate": 0.00002,
+            "min": null,
+            "max": null,
+            "on": null
+          },
+          {
+            "name": "gst",
+            "basis": "tax",
+            "side": "both",
+            "product": "any",
+            "rate": 0.18,
+            "min": null,
+            "max": null,
+            "on": [
+              "exchange_txn",
+              "ipft",
+              "sebi_fee"
+            ]
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "_doc": "NSE equity options (NFO), any broker; every rate is on premium value. STT on option sale: 0.1% from 2024-10-01, 0.15% from 2026-04-01. STT on exercise is not a trade cost and is not modelled.",
+    "schedule": "in_nse_opt",
+    "omitted": ["contract-note rounding"],
+    "country": "IN",
+    "segment": "OPT",
+    "currency": "INR",
+    "broker": null,
+    "exchanges": [
+      "NFO"
+    ],
+    "rate_sets": [
+      {
+        "effective_from": "2024-10-01",
+        "source": "NSE transaction charges: NSE/FA/64323 (2024-09-27), uniform per SEBI/HO/MRD/TPD-1/P/CIR/2024/92; IPFT per NSE/FA/56129 (https://nsearchives.nseindia.com/content/circulars/FA56129.pdf); both restated as the existing outflow in NSE/FA/73061 (https://nsearchives.nseindia.com/content/circulars/FA73061.pdf) ; STT: NSE/FATAX/63809 (2024-09-09), Finance (No. 2) Act 2024, w.e.f. 2024-10-01; rates to 2026-03-31 restated in NSE/FATAX/73524 (https://nsearchives.nseindia.com/content/circulars/FATAX73524.pdf) ; SEBI turnover fee Rs 10/crore (SEBI (Stock Brokers) Regulations fee schedule; as levied per https://zerodha.com/charges/ and https://upstox.com/brokerage-charges/) ; Indian Stamp Act 1899 Sch. I as amended by Finance Act 2019, w.e.f. 2020-07-01 (https://www.nseindia.com/static/invest/first-time-investor-stamp-duty-charges-taxes) ; GST 18% (9% CGST + 9% SGST) on financial services, SAC 9971 (CBIC Notification 11/2017-Central Tax (Rate)); levied on brokerage + exchange txn + SEBI fee + IPFT (https://zerodha.com/charges/)",
+        "charges": [
+          {
+            "name": "stt",
+            "basis": "premium",
+            "side": "sell",
+            "product": "any",
+            "rate": 0.001,
+            "min": null,
+            "max": null,
+            "on": null
+          },
+          {
+            "name": "exchange_txn",
+            "basis": "premium",
+            "side": "both",
+            "product": "any",
+            "rate": 0.0003503,
+            "min": null,
+            "max": null,
+            "on": null
+          },
+          {
+            "name": "ipft",
+            "basis": "premium",
+            "side": "both",
+            "product": "any",
+            "rate": 0.000005,
+            "min": null,
+            "max": null,
+            "on": null
+          },
+          {
+            "name": "sebi_fee",
+            "basis": "premium",
+            "side": "both",
+            "product": "any",
+            "rate": 0.000001,
+            "min": null,
+            "max": null,
+            "on": null
+          },
+          {
+            "name": "stamp_duty",
+            "basis": "premium",
+            "side": "buy",
+            "product": "any",
+            "rate": 0.00003,
+            "min": null,
+            "max": null,
+            "on": null
+          },
+          {
+            "name": "gst",
+            "basis": "tax",
+            "side": "both",
+            "product": "any",
+            "rate": 0.18,
+            "min": null,
+            "max": null,
+            "on": [
+              "exchange_txn",
+              "ipft",
+              "sebi_fee"
+            ]
+          }
+        ]
+      },
+      {
+        "effective_from": "2026-03-01",
+        "source": "NSE transaction charges + IPFT: NSE/FA/73061 (2026-02-27), w.e.f. 2026-03-01 (https://nsearchives.nseindia.com/content/circulars/FA73061.pdf) ; STT: NSE/FATAX/63809 (2024-09-09), Finance (No. 2) Act 2024, w.e.f. 2024-10-01; rates to 2026-03-31 restated in NSE/FATAX/73524 (https://nsearchives.nseindia.com/content/circulars/FATAX73524.pdf) ; SEBI turnover fee Rs 10/crore (SEBI (Stock Brokers) Regulations fee schedule; as levied per https://zerodha.com/charges/ and https://upstox.com/brokerage-charges/) ; Indian Stamp Act 1899 Sch. I as amended by Finance Act 2019, w.e.f. 2020-07-01 (https://www.nseindia.com/static/invest/first-time-investor-stamp-duty-charges-taxes) ; GST 18% (9% CGST + 9% SGST) on financial services, SAC 9971 (CBIC Notification 11/2017-Central Tax (Rate)); levied on brokerage + exchange txn + SEBI fee + IPFT (https://zerodha.com/charges/)",
+        "charges": [
+          {
+            "name": "stt",
+            "basis": "premium",
+            "side": "sell",
+            "product": "any",
+            "rate": 0.001,
+            "min": null,
+            "max": null,
+            "on": null
+          },
+          {
+            "name": "exchange_txn",
+            "basis": "premium",
+            "side": "both",
+            "product": "any",
+            "rate": 0.000355299,
+            "min": null,
+            "max": null,
+            "on": null
+          },
+          {
+            "name": "ipft",
+            "basis": "premium",
+            "side": "both",
+            "product": "any",
+            "rate": 0.000000001,
+            "min": null,
+            "max": null,
+            "on": null
+          },
+          {
+            "name": "sebi_fee",
+            "basis": "premium",
+            "side": "both",
+            "product": "any",
+            "rate": 0.000001,
+            "min": null,
+            "max": null,
+            "on": null
+          },
+          {
+            "name": "stamp_duty",
+            "basis": "premium",
+            "side": "buy",
+            "product": "any",
+            "rate": 0.00003,
+            "min": null,
+            "max": null,
+            "on": null
+          },
+          {
+            "name": "gst",
+            "basis": "tax",
+            "side": "both",
+            "product": "any",
+            "rate": 0.18,
+            "min": null,
+            "max": null,
+            "on": [
+              "exchange_txn",
+              "ipft",
+              "sebi_fee"
+            ]
+          }
+        ]
+      },
+      {
+        "effective_from": "2026-04-01",
+        "source": "STT: NSE/FATAX/73524 (2026-03-31), Finance Act 2026, w.e.f. 2026-04-01 (https://nsearchives.nseindia.com/content/circulars/FATAX73524.pdf) ; NSE transaction charges + IPFT: NSE/FA/73061 (2026-02-27), w.e.f. 2026-03-01 (https://nsearchives.nseindia.com/content/circulars/FA73061.pdf) ; SEBI turnover fee Rs 10/crore (SEBI (Stock Brokers) Regulations fee schedule; as levied per https://zerodha.com/charges/ and https://upstox.com/brokerage-charges/) ; Indian Stamp Act 1899 Sch. I as amended by Finance Act 2019, w.e.f. 2020-07-01 (https://www.nseindia.com/static/invest/first-time-investor-stamp-duty-charges-taxes) ; GST 18% (9% CGST + 9% SGST) on financial services, SAC 9971 (CBIC Notification 11/2017-Central Tax (Rate)); levied on brokerage + exchange txn + SEBI fee + IPFT (https://zerodha.com/charges/)",
+        "charges": [
+          {
+            "name": "stt",
+            "basis": "premium",
+            "side": "sell",
+            "product": "any",
+            "rate": 0.0015,
+            "min": null,
+            "max": null,
+            "on": null
+          },
+          {
+            "name": "exchange_txn",
+            "basis": "premium",
+            "side": "both",
+            "product": "any",
+            "rate": 0.000355299,
+            "min": null,
+            "max": null,
+            "on": null
+          },
+          {
+            "name": "ipft",
+            "basis": "premium",
+            "side": "both",
+            "product": "any",
+            "rate": 0.000000001,
+            "min": null,
+            "max": null,
+            "on": null
+          },
+          {
+            "name": "sebi_fee",
+            "basis": "premium",
+            "side": "both",
+            "product": "any",
+            "rate": 0.000001,
+            "min": null,
+            "max": null,
+            "on": null
+          },
+          {
+            "name": "stamp_duty",
+            "basis": "premium",
+            "side": "buy",
+            "product": "any",
+            "rate": 0.00003,
+            "min": null,
+            "max": null,
+            "on": null
+          },
+          {
+            "name": "gst",
+            "basis": "tax",
+            "side": "both",
+            "product": "any",
+            "rate": 0.18,
+            "min": null,
+            "max": null,
+            "on": [
+              "exchange_txn",
+              "ipft",
+              "sebi_fee"
+            ]
+          }
+        ]
+      }
+    ]
+  }
+]

@@ -1,0 +1,18 @@
+{
+  "_doc": "Explicit, sourced 'no statutory charges' for US spot crypto, so a missing schedule can always mean refuse. Starts with the earliest us_eq rate set.",
+  "schedule": "us_crypto",
+  "country": "US",
+  "segment": "CRYPTO",
+  "currency": "USD",
+  "broker": null,
+  "exchanges": [
+    "CRYPTO"
+  ],
+  "rate_sets": [
+    {
+      "effective_from": "2024-05-22",
+      "source": "No statutory transaction charge on spot crypto: SEC Section 31 (15 U.S.C. 78ee) assesses covered sales of securities on national securities exchanges / OTC in exchange-listed securities, and FINRA TAF (By-Laws Schedule A Sec. 1(b)) covers covered securities; Alpaca's regulatory-fee pass-through applies to equities and options only (https://alpaca.markets/support/regulatory-fees), and its crypto fee page lists only maker/taker fees (https://docs.alpaca.markets/docs/crypto-fees)",
+      "charges": []
+    }
+  ]
+}

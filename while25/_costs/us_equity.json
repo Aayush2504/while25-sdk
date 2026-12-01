@@ -1,0 +1,175 @@
+{
+  "_doc": "US regulatory transaction fees on covered equity sales, any broker. OTC is not listed: its fee treatment is not verified, so an OTC fill has no schedule and refuses.",
+  "schedule": "us_eq",
+  "omitted": ["rounding to the cent"],
+  "country": "US",
+  "segment": "EQ",
+  "currency": "USD",
+  "broker": null,
+  "exchanges": [
+    "NYSE",
+    "NASDAQ",
+    "ARCA",
+    "AMEX",
+    "BATS"
+  ],
+  "rate_sets": [
+    {
+      "effective_from": "2024-05-22",
+      "source": "SEC Section 31 $27.80/M from 2024-05-22 (https://www.sec.gov/rules-regulations/fee-rate-advisories/2024-2) ; FINRA TAF 2024-2025 schedule, SR-FINRA-2024-019 (https://www.finra.org/rules-guidance/rule-filings/sr-finra-2024-019/fee-adjustment-schedule)",
+      "charges": [
+        {
+          "name": "sec_fee",
+          "basis": "turnover",
+          "side": "sell",
+          "product": "any",
+          "rate": 0.0000278,
+          "min": null,
+          "max": null,
+          "on": null
+        },
+        {
+          "name": "finra_taf",
+          "basis": "per_share",
+          "side": "sell",
+          "product": "any",
+          "rate": 0.000166,
+          "min": null,
+          "max": 8.3,
+          "on": null
+        }
+      ]
+    },
+    {
+      "effective_from": "2025-05-14",
+      "source": "SEC Section 31 $0.00/M from 2025-05-14 (https://www.sec.gov/rules-regulations/fee-rate-advisories/2025-2) ; FINRA TAF 2024-2025 schedule, SR-FINRA-2024-019 (https://www.finra.org/rules-guidance/rule-filings/sr-finra-2024-019/fee-adjustment-schedule)",
+      "charges": [
+        {
+          "name": "sec_fee",
+          "basis": "turnover",
+          "side": "sell",
+          "product": "any",
+          "rate": 0,
+          "min": null,
+          "max": null,
+          "on": null
+        },
+        {
+          "name": "finra_taf",
+          "basis": "per_share",
+          "side": "sell",
+          "product": "any",
+          "rate": 0.000166,
+          "min": null,
+          "max": 8.3,
+          "on": null
+        }
+      ]
+    },
+    {
+      "effective_from": "2026-01-01",
+      "source": "FINRA TAF 2026 schedule, SR-FINRA-2024-019 (https://www.finra.org/rules-guidance/rule-filings/sr-finra-2024-019/fee-adjustment-schedule) ; SEC Section 31 $0.00/M from 2025-05-14 (https://www.sec.gov/rules-regulations/fee-rate-advisories/2025-2)",
+      "charges": [
+        {
+          "name": "sec_fee",
+          "basis": "turnover",
+          "side": "sell",
+          "product": "any",
+          "rate": 0,
+          "min": null,
+          "max": null,
+          "on": null
+        },
+        {
+          "name": "finra_taf",
+          "basis": "per_share",
+          "side": "sell",
+          "product": "any",
+          "rate": 0.000195,
+          "min": null,
+          "max": 9.79,
+          "on": null
+        }
+      ]
+    },
+    {
+      "effective_from": "2026-04-04",
+      "source": "SEC Section 31 $20.60/M from 2026-04-04 (https://www.sec.gov/rules-regulations/fee-rate-advisories/2026-2) ; FINRA TAF 2026 schedule, SR-FINRA-2024-019 (https://www.finra.org/rules-guidance/rule-filings/sr-finra-2024-019/fee-adjustment-schedule)",
+      "charges": [
+        {
+          "name": "sec_fee",
+          "basis": "turnover",
+          "side": "sell",
+          "product": "any",
+          "rate": 0.0000206,
+          "min": null,
+          "max": null,
+          "on": null
+        },
+        {
+          "name": "finra_taf",
+          "basis": "per_share",
+          "side": "sell",
+          "product": "any",
+          "rate": 0.000195,
+          "min": null,
+          "max": 9.79,
+          "on": null
+        }
+      ]
+    },
+    {
+      "effective_from": "2026-10-01",
+      "until": "2026-12-31",
+      "source": "FINRA TAF paused 2026-10-01..2026-12-31, SR-FINRA-2026-021 (https://www.finra.org/sites/default/files/2026-09/SR-FINRA-2026-021.pdf) ; SEC Section 31 $20.60/M from 2026-04-04 (https://www.sec.gov/rules-regulations/fee-rate-advisories/2026-2)",
+      "charges": [
+        {
+          "name": "sec_fee",
+          "basis": "turnover",
+          "side": "sell",
+          "product": "any",
+          "rate": 0.0000206,
+          "min": null,
+          "max": null,
+          "on": null
+        },
+        {
+          "name": "finra_taf",
+          "basis": "per_share",
+          "side": "sell",
+          "product": "any",
+          "rate": 0,
+          "min": null,
+          "max": null,
+          "on": null
+        }
+      ]
+    },
+    {
+      "effective_from": "2027-01-01",
+      "source": "FINRA TAF resumes 2027-01-01 at 2026 rates, held through 2028-12-31: SR-FINRA-2026-021 Exhibit 5B (https://www.finra.org/sites/default/files/2026-09/SR-FINRA-2026-021.pdf) and SR-FINRA-2026-020 (https://www.finra.org/sites/default/files/2026-09/SR-FINRA-2026-020.pdf), which postpones the 2027 increase to 2029 ; SEC Section 31 $20.60/M from 2026-04-04 (https://www.sec.gov/rules-regulations/fee-rate-advisories/2026-2)",
+      "charges": [
+        {
+          "name": "sec_fee",
+          "basis": "turnover",
+          "side": "sell",
+          "product": "any",
+          "rate": 0.0000206,
+          "min": null,
+          "max": null,
+          "on": null
+        },
+        {
+          "name": "finra_taf",
+          "basis": "per_share",
+          "side": "sell",
+          "product": "any",
+          "rate": 0.000195,
+          "min": null,
+          "max": 9.79,
+          "on": null
+        }
+      ]
+    }
+  ]
+}
