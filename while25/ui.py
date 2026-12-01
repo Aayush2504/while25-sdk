@@ -205,7 +205,7 @@ def html(slot: str, label: str = "") -> Widget:
     `--color-surface-2`, ...) and follow its light/dark switch; bare <h1>-<h4>,
     <table>, <p>, <small>, <pre>, <hr> and <a> are already styled; and the
     class catalog (`.page`, `.stack`, `.tiles` > `.tile` > `.k` / `.v`, `.card`,
-    `.badge-*`, `.c-profit` / `.c-loss`, ... — SDK_README.md "HTML") is there to
+    `.badge-*`, `.c-profit` / `.c-loss`, ... — the guide's "HTML" section) is there to
     compose from. The brand sheet sits in a lower cascade layer, so any CSS you
     write wins over it; nothing is snapped or stripped. Charts are yours to
     draw — inline <svg> built in Python, or CSS bars; a `chart` block beside an
