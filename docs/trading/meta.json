@@ -1,0 +1,13 @@
+{
+  "title": "Trading",
+  "pages": [
+    "orders",
+    "positions-and-funds",
+    "instrument-rules",
+    "options",
+    "combos",
+    "futures",
+    "two-strategies-one-account"
+  ],
+  "defaultOpen": true
+}

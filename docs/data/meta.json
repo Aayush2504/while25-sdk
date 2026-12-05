@@ -1,0 +1,10 @@
+{
+  "title": "Market data",
+  "pages": [
+    "market-data",
+    "live-market-data",
+    "open-data",
+    "files-and-packages"
+  ],
+  "defaultOpen": true
+}

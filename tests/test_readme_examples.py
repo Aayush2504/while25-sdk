@@ -1,5 +1,4 @@
 """The README's code runs as written: it is the first code anyone copies."""
-import math
 import re
 from pathlib import Path
 
@@ -17,33 +16,24 @@ def _examples() -> dict:
     return ns
 
 
-def test_the_strategy_buys_after_a_big_fall():
-    _examples()["test_it_buys_after_a_big_fall"]()
-
-
-def test_the_strategy_holds_on_a_small_fall():
-    ns, sent = _examples(), []
+def _run(open_, close):
+    sent = []
 
     class FakeOrders:
         def buy(self, symbol, qty, **kw): sent.append((symbol, qty))
 
-    class FakeTerminal:
+    class FakePlatform:
         params = {}
         orders = FakeOrders()
 
-    with while25.use(FakeTerminal()) as fake:
-        ns["BuyTheDip"]().on_day(fake, {"open": 100.0, "close": 98.0})
-    assert sent == []
+    with while25.use(FakePlatform()) as fake:
+        _examples()["BuyTheDip"]().on_day(fake, {"open": open_, "close": close})
+    return sent
 
 
-def test_the_indicator_averages_after_its_warm_up():
-    class FakeChart:
-        params = {"length": 3}
-        bars = [{"time": t, "close": c} for t, c in enumerate([1.0, 2.0, 3.0, 4.0])]
+def test_the_strategy_buys_after_a_big_fall():
+    assert _run(100.0, 95.0) == [("EQ:US:AAPL", 10)]
 
-    ind = _examples()["MyAverage"]()
-    with while25.use(FakeChart()) as fake:
-        out = ind.compute(fake)
-    assert [math.isnan(v) for v in out["avg"][:2]] == [True, True]
-    assert out["avg"][2:] == [2.0, 3.0]
-    assert ind.times == [0, 1, 2, 3]
+
+def test_the_strategy_holds_on_a_small_fall():
+    assert _run(100.0, 98.0) == []

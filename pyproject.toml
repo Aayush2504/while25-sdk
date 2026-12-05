@@ -14,7 +14,7 @@ build-backend = "setuptools.build_meta"
 
 [project]
 name = "while25"
-version = "0.1.1"
+version = "0.1.2"
 description = "The While25 Python SDK — write strategies, indicators, monitors and apps for the While25 trading platform."
 readme = "README.md"
 requires-python = ">=3.11"          # tomllib, and `X | None` without a __future__ import
@@ -35,7 +35,12 @@ dependencies = []                    # deliberately empty — see the header
 report = ["reportlab>=4.2", "matplotlib>=3.9", "pandas>=2.0"]
 
 [project.urls]
-Homepage = "https://while25.com"
+Homepage = "https://www.while25.com"
+Documentation = "https://www.while25.com/docs"
+Examples = "https://www.while25.com/docs/examples"
+Download = "https://www.while25.com/download"
+Source = "https://github.com/Aayush2504/while25-sdk"
+Issues = "https://github.com/Aayush2504/while25-sdk/issues"
 
 [tool.setuptools]
 packages = ["while25"]

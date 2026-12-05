@@ -1,22 +1,29 @@
 # while25
 
 **Write your own trading strategies, chart indicators and dashboards in plain Python,
-and run them inside the [While25](https://while25.com) trading platform.**
+and run them inside the [While25](https://www.while25.com) trading platform.**
+
+**[Documentation](https://www.while25.com/docs)** ·
+**[Examples](https://www.while25.com/docs/examples)** ·
+**[Download While25](https://www.while25.com/download)** ·
+[Discord](https://discord.gg/S3KhztGQy)
 
 [![PyPI](https://img.shields.io/pypi/v/while25)](https://pypi.org/project/while25/)
 [![Python](https://img.shields.io/pypi/pyversions/while25)](https://pypi.org/project/while25/)
-[![License](https://img.shields.io/badge/license-Apache--2.0-blue)](LICENSE)
+[![Docs](https://img.shields.io/badge/docs-while25.com%2Fdocs-E8A817)](https://www.while25.com/docs)
+[![License](https://img.shields.io/badge/license-Apache--2.0-blue)](https://www.apache.org/licenses/LICENSE-2.0)
 
-![A strategy in the code editor, beside the chart it trades](docs/images/workspace.webp)
+![A strategy in the code editor, beside the chart it trades](https://www.while25.com/docs-assets/workspace.webp)
 
 ## What you can build
 
-| | What it is | Example |
+| | What it is | Read more |
 |---|---|---|
-| **Strategy** | Code that places orders when your rules say so | Buy when the price closes above last month's high |
-| **Indicator** | A line, histogram or zone drawn on the chart | Your own moving average or oscillator |
-| **Monitor** | Code that watches the market and alerts you | Tell me when my stock falls 3% in a day |
-| **App** | A panel of your own in the platform | A dashboard of your positions and P&L |
+| **Strategy** | Code that places orders when your rules say so | [Your first module](https://www.while25.com/docs/modules/first-module) |
+| **Indicator** | A line, histogram or zone drawn on the chart | [Indicators](https://www.while25.com/docs/output/indicators) |
+| **Monitor** | Code that watches the market and alerts you | [Monitors](https://www.while25.com/docs/output/monitors) |
+| **App** | A panel of your own in the platform | [Panels](https://www.while25.com/docs/output/panels) |
+| **Backtest** | Any logic, any model, any mix of instruments and timeframes | [Backtests](https://www.while25.com/docs/backtesting/backtests) |
 
 You write a Python class. While25 feeds it prices, sends its orders to your broker,
 and draws what it produces.
@@ -27,9 +34,9 @@ and draws what it produces.
 pip install while25
 ```
 
-Python 3.11 or newer. The package has no dependencies, so you can write and test
-your code on any computer. To run it against live markets, use the
-[While25 desktop app](https://while25.com/download).
+Python 3.11 or newer, no dependencies, fully typed. You can write and test your code
+on any computer; to run it against live markets, use
+[While25 Desktop](https://www.while25.com/download).
 
 ## A strategy in 10 lines
 
@@ -50,82 +57,27 @@ class BuyTheDip(Strategy):
 Open the **Code Editor** in While25, paste it, and press **Run**. The platform
 shows the strategy as armed and lists every order it sends.
 
-![A strategy running in the code editor](docs/images/strategy.webp)
+## Documentation
 
-## An indicator
+The full guide is at **[while25.com/docs](https://www.while25.com/docs)**: a page per
+topic, search, and every example explained.
 
-```python
-import math
-import while25
-from while25 import Indicator, Plot
-from while25.inputs import Int
+- [What wakes a module](https://www.while25.com/docs/modules/what-wakes-a-module): every tick, each closed bar, on a timer, on news
+- [Market data](https://www.while25.com/docs/data/market-data): history, live prices, news, index members
+- [Orders](https://www.while25.com/docs/trading/orders): market, limit, stop, bracket and trailing orders
+- [Options](https://www.while25.com/docs/trading/options), [combos](https://www.while25.com/docs/trading/combos) and [futures](https://www.while25.com/docs/trading/futures)
+- [Backtests](https://www.while25.com/docs/backtesting/backtests), and [backtesting without peeking ahead](https://www.while25.com/docs/backtesting/peeking-ahead)
+- [Testing your code with pytest](https://www.while25.com/docs/reference/testing), without the platform
 
-class MyAverage(Indicator):
-    id = "my_average"
-    label = "My average"
-    overlay = True                                   # draw it on the price chart
-    inputs = [Int("length", default=20, minimum=2)]  # the user can change it
-    plots = [Plot("avg", color="#e0a34a", width=2)]
-    warmup = 20
+Using an AI assistant? Point it at [llms.txt](https://www.while25.com/docs/llms.txt), or
+[llms-full.txt](https://www.while25.com/docs/llms-full.txt) for the whole guide in one file.
 
-    def compute(self, ctx):
-        n = while25.params["length"]
-        closes = [r["close"] for r in while25.bars]
-        self.times = [r["time"] for r in while25.bars]
-        avg = [math.nan] * len(closes)
-        for i in range(n - 1, len(closes)):
-            avg[i] = sum(closes[i - n + 1:i + 1]) / n
-        return {"avg": avg}
-```
-
-Run it once in the **Code Editor** and it appears in the chart's indicator menu,
-with its settings in the same dialog as the built-in indicators.
-
-![A custom indicator below the price chart](docs/images/indicator.webp)
-
-## Test it without the platform
-
-Your strategy is an ordinary class, so `pytest` can run it. `while25.use()`
-swaps the platform for a fake you control:
-
-```python
-import while25
-
-def test_it_buys_after_a_big_fall():
-    sent = []
-
-    class FakeOrders:
-        def buy(self, symbol, qty, **kw): sent.append((symbol, qty))
-
-    class FakePlatform:
-        params = {}
-        orders = FakeOrders()
-
-    fake = FakePlatform()
-    with while25.use(fake):
-        BuyTheDip().on_day(fake, {"open": 100.0, "close": 95.0})
-    assert sent == [("EQ:US:AAPL", 10)]
-```
-
-## Learn more
-
-The [guide](docs/guide.md) covers everything, one topic at a time:
-
-- [When your code runs](docs/guide.md#what-can-wake-a-module): every tick, each closed bar, on a timer, on news
-- [Market data](docs/guide.md#market-data): history, live prices, news, index members
-- [Orders](docs/guide.md#orders): market, limit, stop, bracket and trailing orders
-- [Positions and funds](docs/guide.md#positions-and-funds)
-- [Options](docs/guide.md#options-one-contract-from-a-description), [combos](docs/guide.md#combos-several-option-legs-as-one-order) and [futures](docs/guide.md#futures-one-contract-from-a-root)
-- [Indicators](docs/guide.md#indicators) and [monitors](docs/guide.md#monitors), including asking the AI
-- [Panels and dashboards](docs/guide.md#a-panel)
-- [Backtests](docs/guide.md#the-backtest-block), and [backtesting without peeking ahead](docs/guide.md#backtesting-without-peeking-ahead)
-- [Limits](docs/guide.md#limits) and [what the SDK does not do](docs/guide.md#what-the-sdk-does-not-do)
-
-Ready-to-run code is in [examples/](examples).
+The guide's Markdown sources are in [docs/](docs), and the examples' code in [examples/](examples).
 
 ## Contributing
 
-Bug reports and ideas are welcome in [Issues](../../issues). Run the tests with:
+Bug reports and ideas are welcome in [Issues](https://github.com/Aayush2504/while25-sdk/issues).
+Run the tests with:
 
 ```bash
 pip install -r requirements-dev.txt

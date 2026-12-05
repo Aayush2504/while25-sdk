@@ -1,0 +1,10 @@
+{
+  "title": "Writing modules",
+  "pages": [
+    "first-module",
+    "what-wakes-a-module",
+    "start-and-stop",
+    "typed-inputs"
+  ],
+  "defaultOpen": true
+}
