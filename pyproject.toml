@@ -14,7 +14,7 @@ build-backend = "setuptools.build_meta"
 
 [project]
 name = "while25"
-version = "0.1.0"
+version = "0.1.1"
 description = "The While25 Python SDK — write strategies, indicators, monitors and apps for the While25 trading platform."
 readme = "README.md"
 requires-python = ">=3.11"          # tomllib, and `X | None` without a __future__ import

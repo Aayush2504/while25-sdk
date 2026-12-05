@@ -57,7 +57,7 @@ if _typing.TYPE_CHECKING:
     from ._api import (Ai, CandleRows, Chart, Data, Figure, Market, NewsRows, Orders,
                        Portfolio, Viz, WarmupRows)
 
-SDK_VERSION = "0.1.0"
+SDK_VERSION = "0.1.1"
 
 
 def _ctx() -> Context:
