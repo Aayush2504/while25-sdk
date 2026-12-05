@@ -113,7 +113,9 @@ once per missed period. `cron=` and `tz=` are not implemented: a schedule
 with no `every=` is refused at registration, like `@on.position`.
 
 `@on.order` and `@on.fill` take `tag=` and `symbol=`, each an exact match;
-left out, every event on the account. `@on.signal(name, sender=None)` wakes
+left out, every event on the account. Write the parentheses even with no
+filter: `@on.order()` and `@on.fill()`. A bare `@on.order` raises `TypeError`
+when the file loads. `@on.signal(name, sender=None)` wakes
 on `while25.emit(name, payload)` from another running module. `sender` names
 the one module the handler listens to, by its class or its id
 (`sender=DipWatch`, `sender="dip_watch"`): that signal from any other module
@@ -1118,15 +1120,19 @@ except while25.While25Error as e:
     res = while25.buy("EQ:US:AAPL", 10, idempotency_key=e.idempotency_key)   # never twice
 ```
 
-**There is no paper trading from Python.** An order needs a live grant — the
-confirmation a human completes in the panel before a strategy is deployed.
-Without one, every order is refused with `NO_LIVE_GRANT`; nothing is simulated,
-and nothing is quietly filled somewhere you were not looking.
+**Paper trading is your broker's, not While25's.** While25 has no simulator
+of its own. To trade without real money, connect your broker's paper account
+(Alpaca's paper account, or IBKR's paper login) and deploy there: orders go to
+that account and fill as the broker fills them. Either way an order needs a
+live grant, the confirmation a human completes in the panel before a strategy
+is deployed. Without one, every order is refused with `NO_LIVE_GRANT`; nothing
+is simulated, and nothing is quietly filled somewhere you were not looking.
 
-That is deliberate. An ungranted order used to be redirected to the paper book,
-which made "deploy it and read the fills" a substitute for testing — against
-*live* market data, priced by a simulator with no contract multiplier, no F&O
-margin and no expiry. The fills looked real and the numbers were not.
+That is deliberate. While25 once filled ungranted orders on a simulator of its
+own, which made "deploy it and read the fills" a substitute for testing —
+against *live* market data, priced with no contract multiplier, no futures
+margin and no expiry. The fills looked real and the numbers were not. A
+broker's paper account fills by the broker's own rules.
 
 **To evaluate a strategy, backtest it in the script.** Pull the history you want
 and run your logic over it. No orders are placed, so nothing needs granting:
@@ -1213,7 +1219,7 @@ your own again from it, never just drop it (another pocket may still be the
 module's), or the next exit sells units the module no longer has:
 
 ```python
-@on.order
+@on.order()
 def on_order(self, ctx, ev):
     if ev["event"] == "POSITION_SQUARED_OFF":
         mine = while25.portfolio.my_position(ev["instrument_key"])
@@ -1433,6 +1439,7 @@ covered at all: it runs, may not place orders, and says so in its log.
 
 ```python
 p = while25.portfolio.position("EQ:US:AAPL")   # None when flat
+every = while25.portfolio.positions()           # the whole account: one dict per broker row, [] when flat
 f = while25.portfolio.funds()                  # margin_used, margin_available, assets, figures — or None
 if f is None:
     why = while25.portfolio.funds_unavailable_reason()   # the broker's own words
@@ -1474,6 +1481,19 @@ reported, and `["products"]` names them, so nothing is lost by combining.
 to the platform's portfolio summary when it holds rows); each is `None` when
 nobody stated it — never a sum over positions, which vanish when a position
 closes.
+
+`positions()` is the account's every holding, as the broker reports it:
+one dict per row, with the same fields as `position()["rows"]`
+(`instrument_key`, `symbol`, `product`, `quantity`, `average_price`,
+`last_price`, `pnl`), and nothing combined. A symbol held under two
+products is two rows here and one combined position in `position()`. It is
+the whole account, other strategies' and manual trades included: for what
+this module holds, read `my_positions()` below.
+
+```python
+for row in while25.portfolio.positions():
+    ctx.log(f"{row['symbol']} {row['product']}: {row['quantity']} @ {row['average_price']}")
+```
 
 Never cached: a stale position feeding a sizing decision is a money bug.
 
