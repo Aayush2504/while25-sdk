@@ -1,6 +1,6 @@
 # while25
 
-The Python SDK for the [While25](https://while25.com) trading terminal.
+The Python SDK for the [While25](https://while25.com) trading platform.
 
 Write strategies, indicators, monitors and apps as **classes**. Declare what
 wakes them; While25 runs them and renders what they produce.
@@ -10,8 +10,8 @@ pip install while25
 ```
 
 The SDK has **no dependencies**. You can write and unit-test a strategy on a
-plain Python install and run it in the terminal unchanged — which is the point:
-until `pip install while25` worked, nobody could develop without a terminal.
+plain Python install and run it in the platform unchanged — which is the point:
+until `pip install while25` worked, nobody could develop without the platform.
 
 ---
 
@@ -33,7 +33,7 @@ class MeanReversion(Strategy):
 
 **The package is the API.** Inside a running module, `while25.log`,
 `while25.candles`, `while25.buy`, `while25.subscribe`, `while25.ui.push` and
-the rest act on the module the terminal is running — there is one module per
+the rest act on the module the platform is running — there is one module per
 process, so nothing has to be passed around. The `ctx` a handler receives is
 the same object, kept for the explicit style and for tests. Shorten the name
 yourself if you like: `import while25 as w25`. While a module runs,
@@ -47,7 +47,7 @@ IBKR delivers bid and ask as separate updates, so one side is routinely
 absent on a given tick; test for `None` before comparing.
 
 Four kinds, one shape. They differ only in what they may emit and how the
-terminal presents them — **not** in what wakes them:
+platform presents them — **not** in what wakes them:
 
 | Kind | For |
 |---|---|
@@ -87,7 +87,7 @@ def on_coin(self, ctx, tick):                           # every tick of that coi
 Each tick of that symbol then calls `on_coin(ctx, tick)`, exactly as an
 `@on.tick` line for it would. See "Live market data" below for the rules. Bars
 have no such call: `@on.bar` takes a symbol written in the file. Where the
-choice is a short list known in advance (NIFTY or BANKNIFTY), write a line for
+choice is a short list known in advance (SPY or QQQ), write a line for
 each and read the setting inside the handler.
 
 **What each handler receives.** `@on.tick`: `(ctx, tick)`, the tick dict
@@ -133,7 +133,7 @@ called once, after `on_start`, on the module's one executor thread — the
 escape hatch for anything the declarative surface does not cover. Nothing
 else of the module runs while `run()` runs (no handler, no schedule), so a
 `run()` that loops checks `while25.alive()` each pass and returns when it is
-False: that is the moment the terminal asked the module to stop, and a loop
+False: that is the moment the platform asked the module to stop, and a loop
 that goes on is ended with the process two seconds later. A module with
 neither a subscription nor `run()` is refused at registration: nothing could
 ever wake it.
@@ -233,12 +233,12 @@ Import the types directly rather than `from while25 import inputs` — inside a
 class body the `inputs` attribute shadows the module, so `inputs.Int` would
 raise `NameError`.
 
-The terminal renders these as a configuration form and validates before your
+The platform renders these as a configuration form and validates before your
 code runs. On a strategy the form is part of the "Deploy LIVE — real money"
 window: one field per input, in the order declared, each filled with what was
 last entered for it on this machine, else its default.
 
-A `Symbol` input is a search box over the same instruments the terminal's own
+A `Symbol` input is a search box over the same instruments the platform's own
 search finds (a continuous futures series is left out: no order can be placed
 on one); its value is the instrument key picked, and `while25.params[name]`
 reads it once the module runs. Declare as many as you need — each is its own
@@ -302,7 +302,7 @@ gets no answer within 30 seconds raises `TimeoutError`.
 It is deprecated: the name promised a fetch it never performed, which is what
 made people expect vendor data from it.
 
-`quote()` returns `None` when the terminal has no data for that symbol — `0.0`
+`quote()` returns `None` when the platform has no data for that symbol — `0.0`
 is a real price, and a strategy that cannot tell "no data" from "worthless"
 will act on the difference.
 
@@ -310,7 +310,7 @@ A quote carries `symbol`, `ltp`, `bid`, `ask`, `open`, `high`, `low`,
 `prev_close`, `volume`, `time` (the venue's stamp), `as_of` (when While25
 last saw data for it) and `market_open` (`True`, `False`, or `None` when it
 cannot say); every figure is `None` until seen, never `0`. `ltp` is the last
-TRADED price: `None` until the instrument has traded in what the terminal
+TRADED price: `None` until the instrument has traded in what the platform
 holds, even when it already has a bid and an ask for it. `quotes([...])`
 answers one entry per symbol asked, in that order, `None` where there is no
 data.
@@ -494,7 +494,7 @@ rows.errors             # {instrument_key: "FAILED" | "PARTIAL"}: a vendor fetch
 ```
 
 `news(symbols, start=, end=, source=, limit=)` answers from the same news
-path the terminal's news panel reads. `symbols` is one symbol or a list of up
+path the platform's news panel reads. `symbols` is one symbol or a list of up
 to 10; `start` / `end` are ISO dates or epoch milliseconds, `end` inclusive to
 the end of its day; `source` names one outlet; `limit` caps articles per
 symbol (50 by default, 200 at most). Each row has `symbol`, `time_ms`,
@@ -514,7 +514,7 @@ while25.universe("ndx100")          # [{"symbol", "name", "canonical_id"}, ...]
 while25.universe_info("ndx100")     # index, name, country, as_of, source, count
 ```
 
-Dated reference data from the terminal's own constituent registry, read from
+Dated reference data from the platform's own constituent registry, read from
 a file with no round trip. An index it does not hold raises `ValueError`
 naming the ones it does — never an empty list.
 
@@ -566,7 +566,7 @@ Drop files onto the **workspace** drawer in the Code panel and they land in
 overwriting a file a running script is reading would change its results with
 nothing to notice.
 
-**numpy and pandas ship with the terminal.** Anything else is yours to install,
+**numpy and pandas ship with the platform.** Anything else is yours to install,
 from the same drawer or by listing it in `requirements.txt`. Packages go to
 `lib/`, which is on `sys.path` ahead of the bundled ones — so a version you pin
 wins, rather than your install quietly doing nothing. `lib/` belongs to the
@@ -591,11 +591,11 @@ module: it runs with the keys it did get, and the refusal shows as a warning
 on it (Live strategies shows it as its last error).
 
 ```python
-while25.subscribe("IDX:IN:BANKNIFTY")     # ask for one more at runtime; True, or
-                                          # SubscriptionError with the refusal code
-while25.subscribe("IDX:IN:BANKNIFTY", on_tick=self.on_bank)   # ...and call on_bank per tick
-while25.unsubscribe("IDX:IN:BANKNIFTY")   # its prices, and the calls, end together
-while25.market.is_open("IDX:IN:NIFTY")    # True / False / None (cannot be placed)
+while25.subscribe("EQ:US:QQQ")           # ask for one more at runtime; True, or
+                                        # SubscriptionError with the refusal code
+while25.subscribe("EQ:US:QQQ", on_tick=self.on_qqq)   # ...and call on_qqq per tick
+while25.unsubscribe("EQ:US:QQQ")         # its prices, and the calls, end together
+while25.market.is_open("EQ:US:SPY")      # True / False / None (cannot be placed)
 ```
 
 A key turned on at runtime gets its live prices exactly as a declared one
@@ -616,7 +616,7 @@ latest. With it, every tick calls that method, as an `@on.tick` line would:
   (not a key). While25's own refusals — over the plan's limit, no vendor
   for the key — come back as a warning on the module (Live strategies shows
   it as its last error) while it keeps running with the keys it did get; the
-  call itself returned True. False means the terminal could not be reached.
+  call itself returned True. False means the platform could not be reached.
 
 Every tick and quote carries `as_of` — While25's arrival time — so a
 script can tell a fresh price from a stale one instead of guessing. A quote's
@@ -886,8 +886,8 @@ stop = while25.sell("EQ:US:AAPL", 10, order_type="STP", trigger_price=189.0,
                     reduce_only=True, held_by="broker", validity="gtc")
 ```
 
-Your script says it, order by order: the terminal's **STOPS HELD BY** setting is
-for the terminal's own tickets and never applies to a script.
+Your script says it, order by order: the platform's **STOPS HELD BY** setting is
+for the platform's own tickets and never applies to a script.
 
 - **Where:** only where the connected broker can hold that order type on that
   kind of instrument, on a live account: IBKR, a stop (`STP`), a stop-limit
@@ -924,7 +924,7 @@ for the terminal's own tickets and never applies to a script.
   position closes and cut, never grown, when the position shrinks.
 - `held_by` is refused on a market or limit order, which goes to the broker
   at once anyway. `"local"` and `"broker"` are read in any capitals, by the
-  same rule as the terminal's own orders.
+  same rule as the platform's own orders.
 - **Every order event says who holds the order:** `ev["held_by"]` is
   `"broker"` for a stop resting at the broker as its own order, `"local"`
   for one While25 holds (its `HELD`, `MODIFY`, `MODIFY_REJECT` and
@@ -1105,7 +1105,7 @@ to place the order again safely — if the first went through, While25
 answers `DUPLICATE_ORDER` instead of placing a second one — or wait for the
 order's events on `@on.order` / `orders.mine()`. Whatever While25
 answers after the wait is written to the module's console ("the order that
-timed out WAS accepted by the terminal: OID-7", or "was refused: ..."). The
+timed out WAS accepted by the platform: OID-7", or "was refused: ..."). The
 same holds for `combo()`; a `cancel()`, `modify()` or `square_off()` that
 times out may still have been applied.
 
@@ -1147,7 +1147,7 @@ modify leaves the order stamped with the module that sent it — read from the
 worker the call arrived on, never from your arguments, so a script cannot name
 another module. While25 refuses `NOT_ORDER_OWNER` for any order id your
 module did not place — another module's order (a strategy's take-profit leg
-included), or one worked by hand in the terminal — and `NO_LIVE_GRANT` once your
+included), or one worked by hand in the platform — and `NO_LIVE_GRANT` once your
 module's grant is revoked or it stops, even for orders it placed earlier.
 
 `modify(order_id, *, quantity=None, price=None, trigger_price=None,
@@ -1243,7 +1243,7 @@ order or a live bracket on it: nothing to retry; pick another instrument, or
 stop the other strategy first. See "Two strategies, one account".
 
 You still cannot choose *how* a granted order executes — that is bound by the
-terminal, never by your script.
+platform, never by your script.
 
 **What the SDK refuses before anything leaves your script, as `ValueError`:**
 `quantity=` / `amount=` neither or both, a quantity or amount that is not
@@ -1303,7 +1303,7 @@ the code says why and what to do:
 | `NO_BRACKET` | `square_off()` named no open bracket, and no open combo of your module: it has ended (its take-profit or stop closed it, or a square off did) or was never placed | nothing to close — nothing was sent |
 | `NOTHING_HELD` | `square_off()` on a bracket whose entry has not filled | cancel the entry instead — nothing was sent |
 | `MARKET_CLOSED` | `square_off()` while the bracket's market cannot take its market close; the message says why | square off again once it trades — nothing was sent |
-| `NOT_LIVE` | `square_off()` while the terminal is not on the live account | nothing was sent |
+| `NOT_LIVE` | `square_off()` while the platform is not on the live account | nothing was sent |
 
 A trail applies in two places. Standalone it is `order_type="TRAIL",
 trail_amount=...` — held by While25 at that fixed price distance, or by
@@ -1393,11 +1393,11 @@ stopped changes the code the grant was confirmed for, so the grant has to be
 confirmed again. Neither is restarted automatically after a Python restart — a
 person starts it.
 
-**What the approval covers is what you import by name.** The terminal reads
+**What the approval covers is what you import by name.** The platform reads
 your imports without running them — `import x`, `from x import y` (inside a
 function too), relative imports, `from pkg import *` when `pkg/__init__.py`
 lists a literal `__all__` — against your script's real `sys.path`, in its
-order: in the terminal that is a project's own folder, then `lib/`, then the
+order: in the platform that is a project's own folder, then `lib/`, then the
 bundled packages (numpy, pandas, while25), then the workspace, then Python's
 own library. So a package in `lib/`, or a bundled one, with the same name as
 a file of yours is the one that runs — name your files so they don't collide.
@@ -1471,7 +1471,7 @@ reported, and `["products"]` names them, so nothing is lost by combining.
 
 `day_pnl()`, `realised_pnl()` and `unrealised_pnl()` are account-level
 `Money | None` figures from the broker's own account line (day P&L falls back
-to the terminal's portfolio summary when it holds rows); each is `None` when
+to the platform's portfolio summary when it holds rows); each is `None` when
 nobody stated it — never a sum over positions, which vanish when a position
 closes.
 
@@ -1689,7 +1689,7 @@ price when nothing has (it stays on: it is the strategy's from then on). For
 money for a moment to measure the forward, and turns off again every one the
 strategy did not already hold. A listed price turns nothing on.
 
-**How long it takes.** It answers from what the terminal holds, so usually at
+**How long it takes.** It answers from what the platform holds, so usually at
 once. The first lookup of an underlying, or of an expiry's strikes, on IBKR
 waits while IBKR answers — up to 30 seconds, the Option Chain panel's own wait;
 a first price waits up to 5 seconds. The strategy's code waits at that line
@@ -1729,20 +1729,20 @@ import while25
 from while25 import Strategy, on
 from while25.inputs import Enum, Float, Str
 
-class IndexBreakout(Strategy):
-    id = "index_breakout"
-    inputs = [Enum("index", choices=["NIFTY", "BANKNIFTY"], default="NIFTY"),
-              Float("level", default=24000.0),
+class EtfBreakout(Strategy):
+    id = "etf_breakout"
+    inputs = [Enum("etf", choices=["SPY", "QQQ"], default="SPY"),
+              Float("level", default=600.0),
               Str("strike", default="ATM+1")]
 
-    @on.bar("IDX:IN:NIFTY", "5m")              # both written out: a bar line
-    @on.bar("IDX:IN:BANKNIFTY", "5m")          # takes a symbol from the file
+    @on.bar("EQ:US:SPY", "5m")                 # both written out: a bar line
+    @on.bar("EQ:US:QQQ", "5m")                 # takes a symbol from the file
     def on_bar(self, ctx, bar):
-        if bar["symbol"] != "IDX:IN:" + while25.params["index"]:
-            return                             # the other index's bar
+        if bar["symbol"] != "EQ:US:" + while25.params["etf"]:
+            return                             # the other ETF's bar
         if bar["close"] > while25.params["level"]:
-            c = while25.option(while25.params["index"], expiry="28th",
-                               right="CE", strike=while25.params["strike"])
+            c = while25.option(while25.params["etf"], expiry="26th",
+                               right="CALL", strike=while25.params["strike"])
             while25.buy(c["instrument_key"], c["lot_size"])
             while25.subscribe(c["instrument_key"], on_tick=self.on_option)
 
@@ -1873,7 +1873,7 @@ and nothing is placed. The SDK refuses what it can judge itself in words
 | `KILL_SWITCH_ACTIVE` | the kill switch is on |
 | `DUPLICATE_ORDER` | the `idempotency_key=` was used already: a resubmit needs a fresh key |
 | `COMBO_REFUSED` | the placer refused it; the message is its words |
-| `NOT_LIVE`, `NOT_READY`, `BUSY`, `STORE_ERROR` | the terminal is not on the live account; While25's order path is not up yet; too many script orders are queued; the combo's record could not be written |
+| `NOT_LIVE`, `NOT_READY`, `BUSY`, `STORE_ERROR` | the platform is not on the live account; While25's order path is not up yet; too many script orders are queued; the combo's record could not be written |
 | the grant codes | `NO_LIVE_GRANT`, `GRANT_STALE`, `MODULE_STOPPING` and the rest every order hears |
 
 **What it holds is the combo's own.** What its legs fill belongs to the combo,
@@ -2046,7 +2046,7 @@ back is account-wide:
 
 - `while25.portfolio.position(key)` is the account's net position on that
   instrument — another strategy's trades and a trade worked by hand in the
-  terminal included. Size an exit from `my_position()`, what your module
+  platform included. Size an exit from `my_position()`, what your module
   holds now, never from `position()`, or it can sell someone else's shares.
   A count of your own (the fills of the order ids you got back) goes stale
   when the whole position is squared off: read it again from `my_position()`
@@ -2143,7 +2143,7 @@ made, and `tools()` for every tool type the chart knows. Drawing a name again
 replaces that drawing; a bad anchor or tool type is reported in the console,
 never raised. `while25.ui.push(slot, value)` is dropped with a console
 warning for a slot the layout did not declare or a value that is not JSON;
-one message to the terminal may be at most 16 MiB.
+one message to the platform may be at most 16 MiB.
 
 Output has a budget, per module. `print` and `while25.log` together may send
 100 lines (256 KiB) a second, in bursts of up to 1,000 lines (1 MiB); past it
@@ -2151,7 +2151,7 @@ lines are dropped and the console says how many, once a second. A plot, a
 drawing, an indicator or a `ui.push` slot updates at most 10 times a second,
 newest value wins, and the last value always arrives. Orders, data calls and
 signals are never counted, so printing in a loop slows nothing but the
-console. A message the terminal cannot handle (`while25.log(msg,
+console. A message the platform cannot handle (`while25.log(msg,
 logging.WARNING)`, say: the level must be a word) is dropped with an error
 line naming why; the module keeps running.
 
@@ -2170,15 +2170,15 @@ class BreakoutWatch(Monitor):
     label = "Breakout watch"
 
     def on_start(self, ctx):
-        self.rows = list(while25.warmup("IDX:IN:NIFTY", "5m", 20))   # the 20 bars before now
+        self.rows = list(while25.warmup("EQ:US:SPY", "5m", 20))   # the 20 bars before now
 
-    @on.bar("IDX:IN:NIFTY", "5m")
+    @on.bar("EQ:US:SPY", "5m")
     def bar(self, ctx, bar):
         high = max(r["high"] for r in self.rows)        # the 20 bars before this one
         self.rows = (self.rows + [bar])[-20:]
         if bar["close"] > high:
             while25.notify(f"closed at {bar['close']}, above the 20-bar high {high}",
-                           title="NIFTY breakout", level="warn", symbol="IDX:IN:NIFTY")
+                           title="SPY breakout", level="warn", symbol="EQ:US:SPY")
 ```
 
 It keeps its own window of bars, started from `warmup()` (see "Warm-up"): the
@@ -2206,7 +2206,7 @@ A monitor can ask the AI one question about what it found, and act on the
 answer:
 
 ```python
-    @on.bar("IDX:IN:NIFTY", "5m")
+    @on.bar("EQ:US:SPY", "5m")
     def bar(self, ctx, bar):
         high = max(r["high"] for r in self.rows)
         self.rows = (self.rows + [bar])[-20:]
@@ -2216,8 +2216,8 @@ answer:
             "Is this a clean breakout or a likely fakeout? The last row is the breakout bar.",
             data=self.rows, choices=["breakout", "fakeout"])
         if verdict == "breakout":
-            while25.notify("clean breakout above the 20-bar high", title="NIFTY",
-                           level="warn", symbol="IDX:IN:NIFTY")
+            while25.notify("clean breakout above the 20-bar high", title="SPY",
+                           level="warn", symbol="EQ:US:SPY")
 ```
 
 `while25.ai.ask(question, *, data=None, choices=None, timeout=60, then=None, tag=None)`
@@ -2510,24 +2510,24 @@ changed.
 
 An `App` can declare its own panel. You declare a layout **once** and afterwards
 push values into named slots — While25 renders it, so a plugin panel cannot
-break the terminal's look or its rendering performance.
+break the platform's look or its rendering performance.
 
 ```python
 import while25
 from while25 import App, on, ui
 
-ui.panel("sensex_pulse", label="Sensex Pulse")
+ui.panel("market_pulse", label="Market Pulse")
 ui.layout(
     ui.row(ui.metric("level"), ui.metric("chg")),
     ui.table("headlines"),
 )
 
-class SensexPulse(App):
-    id = "sensex_pulse"
+class MarketPulse(App):
+    id = "market_pulse"
 
     @on.schedule(every="10m")
     def refresh(self, ctx):
-        while25.ui.push("level", 81_234.5)
+        while25.ui.push("level", 6_012.5)
         while25.ui.push("headlines", [{"headline": "…"}])
 ```
 
@@ -2539,22 +2539,22 @@ you would then be stuck with.
 ### Choosing the component
 
 **The default is an HTML page** — `ui.layout(ui.html("view"))`, built on the
-terminal's brand theme (see "HTML" below). Reach for something else only when it
+platform's brand theme (see "HTML" below). Reach for something else only when it
 fits the job better:
 
 | The job | Reach for |
 |---|---|
 | Almost anything — a dashboard, a desk, a monitor, a screener | `ui.html` (the default) |
-| Backtest or strategy results — equity, drawdown, monthly returns, statistics, trades | the `backtest` block, built with `ui.backtest_block(trades, data=[...])` and sealed by Python — the terminal's backtest view |
+| Backtest or strategy results — equity, drawdown, monthly returns, statistics, trades | the `backtest` block, built with `ui.backtest_block(trades, data=[...])` and sealed by Python — the platform's backtest view |
 | A chart inside your page | draw it in the page: inline `<svg>` built in Python, or CSS bars. For hover and tooltips, an optional `chart` block beside an `html` block in a `ui.view` |
-| The terminal's own components instead of markup | `tiles`, `kv`, `table` blocks in a `ui.view` |
+| The platform's own components instead of markup | `tiles`, `kv`, `table` blocks in a `ui.view` |
 
 Wiz is never required: a panel needs no chart block, and a chart needs no Wiz.
 
 ### Blocks — `ui.view`
 
 `ui.view(slot)` is the one to reach for first: push a dict describing WHAT to
-show and the terminal renders it in its own components — `header`, `tiles`,
+show and the platform renders it in its own components — `header`, `tiles`,
 `kv`, `table`, `badges`, `text`, `progress`, `chart`, `backtest`, `html`,
 `section`, `row`, `divider`. A `chart` block is the interactive Wiz surface by
 default (hover, legend, resize; `"live": true` buys the SVG fast path for a
@@ -2576,7 +2576,7 @@ while25.ui.push("main", {"blocks": [
 
 Tones: `money` (coloured by SIGN), `profit`, `loss`, `active`, `attention`,
 `error`, `muted`, `neutral`. Pass raw numbers, never pre-formatted strings, and
-`None` for "not known yet" — the terminal formats every number and shows `—`
+`None` for "not known yet" — the platform formats every number and shows `—`
 for absence, so a figure you do not have never reads as a zero you do. The
 docstring on `ui.view` carries every field.
 
@@ -2782,7 +2782,7 @@ are one per listed fill on it: {t, price, side, kind "entry" | "exit", trade
 marker is a sell). With no listed trade, `prices` still shows the candles so
 you can see why nothing fired: one view per data instrument holding a bar, in
 data order, at most 4, each with no markers and `trades` 0. `price` is
-`prices[0]`, kept for older terminals.
+`prices[0]`, kept for older versions of the platform.
 
 **What the view shows.** Header, the Strategy panel (`logic`, "from the script"), tiles (net, return, CAGR, max drawdown,
 win rate, profit factor, Sharpe, trades, expectancy, costs), Performance (every stat above, each naming its
@@ -2860,14 +2860,14 @@ fixed context, no clock, no randomness).
 `fills` (`touch` or `through`), `same_bar` (`stop_first` or `target_first`),
 `risk_free` (percent per year, 0 to 100) and `capital`. Each value carries a
 source: `built-in` (While25's own: real costs, no slippage, touch, stop first,
-0%, no capital), `your default` (what the user set in the terminal's settings)
+0%, no capital), `your default` (what the user set in the platform's settings)
 or `this backtest` (what the script chose).
 
 - `backtest.defaults()` returns the run's snapshot of the user's defaults, a
   read-only `backtest.Assumptions`. While25 takes the snapshot when
   the run (or the module's start) arrives; a running script keeps it, and a
   change to the defaults applies from the next run. Re-pushes from that run
-  re-seal under it. With no terminal (a plain import) every value is built-in.
+  re-seal under it. With no platform (a plain import) every value is built-in.
 - `backtest.assume(**overrides)` returns `defaults()` with this backtest's own
   choices on top; each value it sets reads `this backtest`. Keys: `costs`,
   `custom_flat`, `custom_pct` (both needed with `costs="custom"`, refused with
@@ -2977,7 +2977,7 @@ view is not the proof; the sealed card is.
 `ui.html(slot)` is the app's page, and the default for a panel. Push a markup
 string; **you own the page — structure and look**, and your CSS renders as
 written. Build on the brand theme first — the classes below, the tokens and the
-styled bare tags — so the page reads as part of the terminal and follows its
+styled bare tags — so the page reads as part of the platform and follows its
 light/dark switch:
 
 | Group | Classes |
@@ -3011,7 +3011,7 @@ Declare either alone and it takes the whole panel — full height, no caption, n
 padding. Put it beside other widgets and it is one content-sized section among
 them.
 
-You are not starting from a blank page: the terminal's theme tokens resolve
+You are not starting from a blank page: the platform's theme tokens resolve
 inside (`var(--color-amber)`, `--color-profit`, `--color-loss`,
 `--color-text-dim`, `--color-surface-2`, …) and follow a theme switch, bare
 markup is already styled (headings, tables with tabular numerals and zebra
@@ -3058,7 +3058,7 @@ while25.ui.push("main", {"blocks": [
 ```
 
 - `ui.strategy_block(strategy=None, *, open="auto", sections=None, title=None, capital=None)`:
-  the same figures as the strategy's Live Strategies row, drawn by the terminal
+  the same figures as the strategy's Live Strategies row, drawn by the platform
   and marked Reconciled, headed by its equity curve. `strategy=None` is the
   module doing the push; in a strategy's desk, that strategy (an App that
   imports a Strategy class is that App: its orders are its own). `open`: `"auto"`, `"holds"`, `"working"`, `"combos"`,
@@ -3077,7 +3077,7 @@ while25.ui.push("main", {"blocks": [
   (`"+32 pts"`); `fmt` is a suffix glued onto every figure of the rule, its
   value, target and distance (`fmt="x"` shows `1.8x`), never a number format.
   `need`: `"all"`, `"any"` or a count of 1 or more (more than the rules is
-  never met, so dropping an unknown rule never raises). The terminal decides
+  never met, so dropping an unknown rule never raises). The platform decides
   Met or Not yet; `value=None` shows the absent marker.
 - `ui.level(label, value, *, tone=None)` and `ui.levels(*, price, levels, title=None)`:
   the price against your levels; a `loss` stop and a `profit` target add
@@ -3103,7 +3103,73 @@ value) is replaced by a visible refusal (R-IMPERSONATE), and a panel or widget
 label that says it is replaced by "Refused label (R-IMPERSONATE)". Honest words
 such as "reconciled with broker" are fine.
 
-## Testing without a terminal
+## Backtesting without peeking ahead
+
+A backtest here is your own Python: any model, any number of instruments, any
+mix of timeframes. That freedom has one classic way to go wrong. The logic
+uses something it could not have known at the moment it decided, and the
+results look far better than anything it could repeat live. The seal checks
+your trades against the history you name; it cannot check what your logic
+knew when it decided. That part is yours, and these are the usual leaks.
+
+**A bar is known only once it has closed.** A bar's `time` is when it
+**starts**. It is known at its start plus its interval: a `1D` bar stamped
+Monday is known after Monday's close, never at 10:30 on Monday. A decision at
+time `t` may read a bar only if it had ended by `t`:
+
+```python
+import bisect
+
+STEP_MS = {"1m": 60_000, "5m": 300_000, "15m": 900_000, "30m": 1_800_000,
+           "1h": 3_600_000, "1D": 86_400_000}
+
+def closed_by(bars, interval, t_ms):
+    """The bars of one line that had ended by t_ms, oldest first."""
+    ends = [b["time"] + STEP_MS[interval] for b in bars]
+    return bars[:bisect.bisect_right(ends, t_ms)]
+```
+
+**Mixing timeframes.** A daily trend filter over 15-minute entries reads the
+daily line as it stood when each 15-minute bar ended, never today's daily bar:
+
+```python
+daily = while25.history_span("EQ:US:SPY", "1D", "2024-01-01", "2025-06-30")["bars"]
+m15 = while25.history_span("EQ:US:SPY", "15m", "2024-06-03", "2025-06-30")["bars"]
+
+for i, bar in enumerate(m15[:-1]):
+    decided_at = bar["time"] + STEP_MS["15m"]          # this bar has just closed
+    known = closed_by(daily, "1D", decided_at)          # yesterday's close at most
+    if len(known) < 50:
+        continue
+    trend_up = known[-1]["close"] > sum(b["close"] for b in known[-50:]) / 50
+    ...                                                  # decide on bar, fill on m15[i + 1]
+```
+
+**Decide on a close, fill after it.** A signal computed from a bar's close
+cannot fill at that bar's open, or at that same close as if you had been
+quicker than the print. Fill at the next bar's open:
+`backtest.fill(bars[i + 1], "buy", "open", instrument=inst)`.
+
+**Fit only on the past.** Anything learned from data (a model's weights, a
+threshold you tuned, the mean and spread you scale features by) is learned
+from bars before the stretch it is tested on. Walk forward: train on one
+window, test on the next, then move both along, and seal only the test
+windows' trades. Tuning a parameter until the whole span looks good, then
+reporting that span, is fitting on the test.
+
+**Today's index is not the past's.** `while25.universe("sp500")` is the
+membership as of `universe_info("sp500")["as_of"]`. A backtest of "the S&P
+500" over earlier years with today's members leaves out the companies that
+fell out, and flatters the result. Say so in `notes`, or test on a fixed list
+you chose for a reason.
+
+**Revised numbers.** Split-adjusted history (`adjust="split"`) changes old
+prices to today's share count; compute on one adjustment throughout and fill
+on the prices the seal will check.
+
+Worked versions of each are in `examples/backtests/`.
+
+## Testing without the platform
 
 Nothing above needs While25 to import, so a module is an ordinary class:
 
@@ -3145,11 +3211,11 @@ raised before anything is sent.
   a news article always run, in order.
 - A data call that gets no answer within 30 seconds raises `TimeoutError`;
   an order call raises `While25Error` `TIMEOUT` after 25 (see Orders).
-- Each module runs in its own process, below the terminal's priority, with
+- Each module runs in its own process, below the platform's priority, with
   2 GB of address space (`W25_WORKER_MAX_MB` changes it); a module over it is
-  stopped as itself, and the terminal says so. A file it writes is at most
+  stopped as itself, and the platform says so. A file it writes is at most
   2 GiB (on macOS and Linux); one log or output line is cut at 8 MiB; one
-  message to the terminal is at most 16 MiB. An `emit()` payload must pickle.
+  message to the platform is at most 16 MiB. An `emit()` payload must pickle.
 
 ## What the SDK does not do
 
@@ -3159,7 +3225,7 @@ raised before anything is sent.
   yfinance or ccxt work as they do anywhere else. What you fetch that way is
   yours to trust, and an order your code sends to a venue directly (with ccxt,
   or a broker's own API) skips every check While25 makes and never shows
-  in the terminal.
+  in the platform.
 - **No installs while it runs.** Anything pip can install is yours to add
   before you deploy: from the Marketplace, or listed in `requirements.txt`
   (see "Your own files and packages"). While a strategy or trading App runs,

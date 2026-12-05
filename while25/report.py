@@ -18,7 +18,7 @@ Every page carries the title, the as-of date and "Page X of Y"; the last page
 names the source and says the report is not investment advice. A value the
 source did not provide prints as "—", never as 0.
 
-Needs reportlab, matplotlib and pandas (bundled in the terminal; elsewhere
+Needs reportlab, matplotlib and pandas (bundled in While25 Desktop; elsewhere
 `pip install "while25[report]"`). They are imported when a report is SAVED, so
 `import while25` stays dependency-free.
 """
@@ -29,14 +29,14 @@ import math
 import re
 from datetime import date, datetime
 from pathlib import Path
-from typing import Any
+from typing import Any, cast
 from xml.sax.saxutils import escape
 
 __all__ = ["Report", "fmt"]
 
 FONTS = Path(__file__).with_name("fonts")
 
-# The terminal's light theme — a report is printed, so it uses the paper palette.
+# The platform's light theme — a report is printed, so it uses the paper palette.
 INK, DIM, RULE, FILL, LINE = "#1A1714", "#6B6560", "#E0DCD6", "#F5F2EE", "#C8C2BA"
 AMBER, GAIN, LOSS = "#B8860B", "#16A34A", "#DC2626"
 SERIES = [AMBER, "#2F3B4C", "#6B8E9E", "#A06A4B", "#7C7F3A"]
@@ -141,14 +141,14 @@ def _slug(s: str) -> str:
     return re.sub(r"[^a-z0-9]+", "-", s.lower()).strip("-") or "report"
 
 
-def _stated_volume(pd, df, col):
+def _stated_volume(pd: Any, df: Any, col: Any) -> Any:
     """The bars that state a volume, as numbers; None when none does. An
     absent volume (None, NaN, unreadable) is not drawn, never drawn as 0."""
     s = pd.to_numeric(df[col], errors="coerce").dropna()
     return s if len(s) else None
 
 
-def _dated(pd, data: Any):
+def _dated(pd: Any, data: Any) -> Any:
     """Any price shape, indexed by real dates: a DatetimeIndex, a `date` column,
     or while25.data rows whose `time` is epoch MILLISECONDS. Read as the default
     nanoseconds, those chart as 1970."""
@@ -184,7 +184,7 @@ class Report:
         self._as_of_raw = as_of
         self.currency = currency
         self.pagesize = pagesize
-        self._blocks: list[tuple[str, dict]] = []
+        self._blocks: list[tuple[str, dict[str, Any]]] = []
 
     # Everything below only records; rendering happens in save().
     def summary(self, text: str) -> None:
@@ -230,7 +230,7 @@ class Report:
         """The as-of date as YYYY-MM-DD for a file name; today when it is not a date."""
         v = self._as_of_raw
         if isinstance(v, (datetime, date)) or hasattr(v, "to_pydatetime"):
-            return v.strftime("%Y-%m-%d")
+            return str(v.strftime("%Y-%m-%d"))
         if isinstance(v, str):
             try:
                 return datetime.fromisoformat(v).strftime("%Y-%m-%d")
@@ -250,7 +250,7 @@ class Report:
 
 # ── rendering (the only place the heavy libraries are imported) ───────────
 
-def _need():
+def _need() -> Any:
     try:
         import matplotlib
         import pandas
@@ -258,7 +258,7 @@ def _need():
     except ImportError as exc:
         raise ImportError(
             f"while25.report needs reportlab, matplotlib and pandas ({exc.name} is missing). "
-            "The terminal bundles them; elsewhere: pip install \"while25[report]\"") from exc
+            "While25 Desktop bundles them; elsewhere: pip install \"while25[report]\"") from exc
     matplotlib.use("Agg")
     return pandas
 
@@ -305,10 +305,10 @@ class _Renderer:
         pdfmetrics.registerFontFamily("Inter", normal="Inter-Regular", bold="Inter-SemiBold",
                                       italic="Inter-Regular", boldItalic="Inter-SemiBold")
 
-        def st(name, **kw):
+        def st(name: str, **kw: Any) -> Any:
             # bulletFontName too: its default is Helvetica, embedded even with no bullet.
-            base = dict(fontName="Inter-Regular", bulletFontName="Inter-Regular", fontSize=9.5,
-                        leading=14, textColor=INK)
+            base: dict[str, Any] = dict(fontName="Inter-Regular", bulletFontName="Inter-Regular",
+                                        fontSize=9.5, leading=14, textColor=INK)
             base.update(kw)
             return ParagraphStyle(name, **base)
 
@@ -333,21 +333,23 @@ class _Renderer:
                       alignment=2),
         }
 
-    def _p(self, text: str, style: str, color: str | None = None, align: int | None = None):
+    def _p(self, text: str, style: str, color: str | None = None,
+           align: int | None = None) -> Any:
         from reportlab.lib.styles import ParagraphStyle
         from reportlab.platypus import Paragraph
         s = self.s[style]
         if color or align is not None:
-            s = ParagraphStyle(f"{style}-x", parent=s, textColor=color or s.textColor,
-                               alignment=s.alignment if align is None else align)
+            over: dict[str, Any] = {"textColor": color or s.textColor,
+                                    "alignment": s.alignment if align is None else align}
+            s = ParagraphStyle(f"{style}-x", parent=s, **over)
         return Paragraph(text, s)
 
     # page furniture ----------------------------------------------------------
-    def _canvas(self, size):
+    def _canvas(self, size: tuple[float, float]) -> Any:
         from reportlab.pdfgen import canvas as rl_canvas
         rep, mm, width = self.rep, self.mm, size[0]
 
-        def furniture(c, total: int) -> None:
+        def furniture(c: Any, total: int) -> None:
             n = c.getPageNumber()
             left, right = 18 * mm + 6, width - 18 * mm - 6
             c.saveState()
@@ -371,15 +373,15 @@ class _Renderer:
         class Numbered(rl_canvas.Canvas):
             """Two passes, so every page can say how many there are."""
 
-            def __init__(self, *a, **k):
+            def __init__(self, *a: Any, **k: Any) -> None:
                 super().__init__(*a, **k)
-                self._pages: list[dict] = []
+                self._pages: list[dict[str, Any]] = []
 
-            def showPage(self):
+            def showPage(self) -> None:
                 self._pages.append(dict(self.__dict__))
-                self._startPage()
+                cast(Any, self)._startPage()     # reportlab's own page reset
 
-            def save(self):
+            def save(self) -> None:
                 total = len(self._pages)
                 for state in self._pages:
                     self.__dict__.update(state)
@@ -389,7 +391,7 @@ class _Renderer:
 
         return Numbered
 
-    def _cover(self) -> list:
+    def _cover(self) -> list[Any]:
         from reportlab.platypus import HRFlowable
         rep = self.rep
         meta = [f"As of {rep.as_of}"]
@@ -404,7 +406,7 @@ class _Renderer:
             HRFlowable(width="100%", thickness=1.2, color=AMBER, spaceBefore=10, spaceAfter=2),
         ]
 
-    def _closing(self) -> list:
+    def _closing(self) -> list[Any]:
         rep = self.rep
         src = f"Figures come from {escape(rep.source)}, as of {rep.as_of}. " if rep.source else \
             f"Figures are as of {rep.as_of}. "
@@ -417,25 +419,26 @@ class _Renderer:
         ]
 
     # blocks ------------------------------------------------------------------
-    def _summary(self, text: str) -> list:
+    def _summary(self, text: str) -> list[Any]:
         return [self._p(_markup(text), "lead")]
 
-    def _section(self, title: str) -> list:
+    def _section(self, title: str) -> list[Any]:
         p = self._p(escape(title), "h")
         p.keepWithNext = True
         return [p]
 
-    def _text(self, text: str) -> list:
+    def _text(self, text: str) -> list[Any]:
         return [self._p(_markup(text), "body")]
 
-    def _bullets(self, items: list[str]) -> list:
+    def _bullets(self, items: list[str]) -> list[Any]:
         from reportlab.platypus import ListFlowable, ListItem
-        return [ListFlowable([ListItem(self._p(_markup(i), "body"), leftIndent=12)
-                              for i in items],
+        rows: list[Any] = [ListItem(self._p(_markup(i), "body"), leftIndent=12)
+                           for i in items]
+        return [ListFlowable(rows,
                              bulletType="bullet", start="•", bulletFontName="Inter-Regular",
                              bulletFontSize=7, bulletColor=AMBER, leftIndent=12)]
 
-    def _metrics(self, values: dict, kinds: dict) -> list:
+    def _metrics(self, values: dict[str, Any], kinds: dict[str, str]) -> list[Any]:
         from reportlab.platypus import Table, TableStyle
         cells = []
         for label, v in values.items():
@@ -466,7 +469,7 @@ class _Renderer:
         from reportlab.platypus import Spacer
         return [Spacer(1, 8), t, Spacer(1, 4)]
 
-    def _frame(self, data):
+    def _frame(self, data: Any) -> Any:
         pd = self.pd
         df = data if isinstance(data, pd.DataFrame) else pd.DataFrame(data)
         if not isinstance(df.index, pd.RangeIndex):
@@ -475,7 +478,8 @@ class _Renderer:
                 df = df.rename(columns={df.columns[0]: ""})
         return df
 
-    def _table(self, data: Any, kinds: dict, title: str | None, max_rows: int | None) -> list:
+    def _table(self, data: Any, kinds: dict[str, str], title: str | None,
+               max_rows: int | None) -> list[Any]:
         from reportlab.platypus import Table, TableStyle
         pd = self.pd
         head = [self._p(escape(title), "caption")] if title else []
@@ -503,7 +507,7 @@ class _Renderer:
             rows.append(row)
         widths = self._widths(df, numeric, [[p.text for p in r] for r in rows])
         t = Table(rows, colWidths=widths, repeatRows=1, hAlign="LEFT")
-        style = [
+        style: list[Any] = [
             _TABLE_FONT,
             ("LINEBELOW", (0, 0), (-1, 0), 0.8, LINE),
             ("VALIGN", (0, 0), (-1, -1), "MIDDLE"),
@@ -515,7 +519,7 @@ class _Renderer:
         t.setStyle(TableStyle(style))
         return head + [t] + note
 
-    def _widths(self, df, numeric, texts: list[list[str]]) -> list[float]:
+    def _widths(self, df: Any, numeric: Any, texts: list[list[str]]) -> list[float]:
         """Measured on the FORMATTED text — the raw value is not what prints."""
         from xml.sax.saxutils import unescape
         from reportlab.pdfbase.pdfmetrics import stringWidth
@@ -533,7 +537,7 @@ class _Renderer:
         return [w + (spare if i in text_cols else 0) for i, w in enumerate(want)]
 
     # charts ------------------------------------------------------------------
-    def _style(self):
+    def _style(self) -> Any:
         import matplotlib as mpl
         return mpl.rc_context({
             "font.family": "Inter", "font.size": 7.5, "axes.edgecolor": LINE,
@@ -543,14 +547,14 @@ class _Renderer:
             "xtick.major.size": 0, "ytick.major.size": 0, "figure.dpi": 100,
         })
 
-    def _axis_fmt(self, y: str):
+    def _axis_fmt(self, y: str) -> Any:
         from matplotlib.ticker import FuncFormatter
         # A round tick reads "$300", not "$300.00".
         return FuncFormatter(lambda v, _: fmt(
             v, y, currency=self.rep.currency,
             decimals=0 if y == "pct" or (y != "compact" and float(v).is_integer()) else None))
 
-    def _image(self, fig, height_mm: float, title: str | None) -> list:
+    def _image(self, fig: Any, height_mm: float, title: str | None) -> list[Any]:
         import matplotlib.pyplot as plt
         from reportlab.platypus import Image, KeepTogether
         buf = io.BytesIO()
@@ -561,7 +565,8 @@ class _Renderer:
         head = [self._p(escape(title), "caption")] if title else []
         return [KeepTogether(head + [img])]
 
-    def _chart(self, data: Any, kind: str, title: str | None, y: str, height: float) -> list:
+    def _chart(self, data: Any, kind: str, title: str | None, y: str,
+               height: float) -> list[Any]:
         import matplotlib.pyplot as plt
         pd = self.pd
         df = data.to_frame() if isinstance(data, pd.Series) else self._frame_like(data)
@@ -590,13 +595,13 @@ class _Renderer:
             fig.tight_layout()
         return self._image(fig, height, title)
 
-    def _frame_like(self, data):
+    def _frame_like(self, data: Any) -> Any:
         pd = self.pd
         if isinstance(data, dict):
             return pd.DataFrame(data)
         return data if isinstance(data, pd.DataFrame) else pd.DataFrame(data)
 
-    def _price(self, data: Any, title: str | None, height: float) -> list:
+    def _price(self, data: Any, title: str | None, height: float) -> list[Any]:
         import matplotlib.dates as mdates
         import matplotlib.pyplot as plt
         pd = self.pd
@@ -610,7 +615,7 @@ class _Renderer:
         if close is None or df[close].dropna().empty:
             return ([self._p(escape(title), "caption")] if title else []) + \
                 [self._p("No data to chart.", "small")]
-        volume = cols.get("volume")
+        volume: Any = cols.get("volume")
         volume = _stated_volume(pd, df, volume) if volume is not None else None
         with self._style():
             if volume is not None:
@@ -626,19 +631,19 @@ class _Renderer:
             ax.yaxis.set_major_formatter(self._axis_fmt("money" if self.rep.currency else "num"))
             ax.grid(axis="x", visible=False)
             if av is not None:
-                av.bar(volume.index, volume.values, color=LINE, width=1.0)
+                av.bar(cast(Any, volume).index, cast(Any, volume).values, color=LINE, width=1.0)
                 av.yaxis.tick_right()
                 av.yaxis.set_major_formatter(self._axis_fmt("compact"))
                 av.grid(visible=False)
                 av.set_ylabel("Volume", fontsize=6.5)
             last = ax if av is None else av
-            loc = mdates.AutoDateLocator()
+            loc = mdates.AutoDateLocator()  # type: ignore[no-untyped-call]
             last.xaxis.set_major_locator(loc)
-            last.xaxis.set_major_formatter(mdates.ConciseDateFormatter(loc))
+            last.xaxis.set_major_formatter(mdates.ConciseDateFormatter(loc))  # type: ignore[no-untyped-call]
             fig.tight_layout(h_pad=0.4)
         return self._image(fig, height, title)
 
-    def _figure(self, fig, title: str | None, height: float | None) -> list:
+    def _figure(self, fig: Any, title: str | None, height: float | None) -> list[Any]:
         w, h = fig.get_size_inches()
         height = height or (self.width / 72) * (h / w) * 25.4
-        return self._image(fig, height, title)
+        return self._image(fig, cast(float, height), title)

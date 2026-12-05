@@ -1,5 +1,5 @@
 """while25.future()'s pure half (2026-10-24): which contract "front", "next"
-or a named month means among a root's live contracts. The terminal is not
+or a named month means among a root's live contracts. The platform is not
 involved: these are the rules alone."""
 import pytest
 

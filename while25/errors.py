@@ -10,10 +10,13 @@ changes.
 
 Subclasses RuntimeError so existing `except RuntimeError` keeps working.
 """
+from collections.abc import Iterable
+from typing import Any
 
 
 class While25Error(RuntimeError):
-    def __init__(self, message: str, code: str = "", answer: "dict | None" = None) -> None:
+    def __init__(self, message: str, code: str = "",
+                 answer: "dict[str, Any] | None" = None) -> None:
         super().__init__(message or code or "the engine refused the call")
         self.code = code
         self.message = message
@@ -51,7 +54,7 @@ class OrderRightsError(While25Error):
 
 
 class SubscriptionError(While25Error):
-    """The terminal is not subscribed to an instrument this script asked for.
+    """While25 is not subscribed to an instrument this script asked for.
 
     A module IS a market-data holder: ctx.subscribe() takes its own reference
     in the engine and returns at once, so this is never raised for a timeout —
@@ -69,9 +72,9 @@ class SubscriptionError(While25Error):
 
     CODE = "SUB_CAP"
 
-    def __init__(self, keys, code: str = CODE, message: str = "") -> None:
+    def __init__(self, keys: Iterable[str], code: str = CODE, message: str = "") -> None:
         self.keys = list(keys)
         super().__init__(
-            message or ("the terminal is not subscribed to " + ", ".join(self.keys)
+            message or ("While25 is not subscribed to " + ", ".join(self.keys)
                         + " - add them in Market Watch, or confirm the prompt"),
             code or self.CODE)

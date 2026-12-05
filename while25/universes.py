@@ -1,4 +1,4 @@
-"""Index members from the terminal's constituent registry.
+"""Index members from While25's constituent registry.
 
 A pure file read — no engine round trip — of the same JSON the AI's
 list_universe tool reads. Two layouts, checked in order:
@@ -16,13 +16,14 @@ from __future__ import annotations
 import json
 import os
 from pathlib import Path
+from typing import Any
 
-_IN_TREE = None    # a test may point this at a directory; else $WHILE25_REGISTRY/universes
+_IN_TREE: "Path | None" = None    # a test may point this at a directory; else $WHILE25_REGISTRY/universes
 _BUNDLED = Path(__file__).resolve().parent / "_universes"
 
 
 def _registry(name: str) -> "Path | None":
-    """A source checkout's registry folder: the terminal's runtime sets
+    """A source checkout's registry folder: the platform's runtime sets
     WHILE25_REGISTRY; a pip install never does, and reads the bundled copy."""
     root = os.environ.get("WHILE25_REGISTRY")
     return Path(root, name) if root else None
@@ -43,7 +44,7 @@ def universes() -> list[str]:
     return sorted(p.stem for p in _dir().glob("*.json"))
 
 
-def universe(index: str) -> list[dict]:
+def universe(index: str) -> list[dict[str, str]]:
     """Members of `index`: [{"symbol", "name", "canonical_id"}, ...].
 
     Raises ValueError naming the ids that DO exist — never an empty list,
@@ -59,7 +60,7 @@ def universe(index: str) -> list[dict]:
             for r in doc["rows"]]
 
 
-def universe_info(index: str) -> dict:
+def universe_info(index: str) -> dict[str, Any]:
     """The registry's own header for `index`: name, country, as_of, source, count."""
     key = str(index).strip().lower()
     path = _dir() / f"{key}.json"

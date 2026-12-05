@@ -4,9 +4,9 @@ A plugin declares its layout ONCE, at import, and afterwards only pushes values
 into named slots (`ctx.ui.push`).
 
 Display-only. `html` is the default: the app's own page, author-owned markup
-and CSS rendered as written in a sandboxed frame on the terminal's brand theme
+and CSS rendered as written in a sandboxed frame on While25's brand theme
 (scripts never run). `view` is a whole panel described as WHAT to show (a block
-tree the terminal renders in its own components — the backtest view among
+tree the platform renders in its own components — the backtest view among
 them); `metric` / `chart` / `table` / `text` show single values. None of them
 accept input or call back into Python. The interaction model is a separate design pass (open question 4), and
 adding a half-considered one now would freeze a callback contract that has to
@@ -14,15 +14,17 @@ hold for third parties.
 
 Declaration is module-level and happens at import, exactly like the `@on.*`
 decorators — so a panel exists as soon as its file is run, before the module is
-ever started. That is what lets the terminal show a plugin's panel in the
+ever started. That is what lets While25 show a plugin's panel in the
 picker without running its code on a cadence.
 """
 import math
 import numbers
 import sys
 import threading
+from collections.abc import Iterable, Sequence
 from decimal import Decimal
 from dataclasses import dataclass, field
+from typing import Any, Literal, cast
 
 CONTAINER_KINDS = frozenset({"row"})
 LEAF_KINDS = frozenset({"metric", "chart", "table", "text", "html"})
@@ -37,7 +39,7 @@ class Widget:
     kind: str
     slot: str = ""
     label: str = ""
-    children: list = field(default_factory=list)
+    children: "list[Widget]" = field(default_factory=list)
     # chart only: True promises data-rate redraws and buys the lightweight SVG
     # fast path; False (default) renders the interactive Wiz chart with hover.
     live: bool = False
@@ -107,7 +109,7 @@ def chart(slot: str, label: str = "", *, live: bool = False) -> Widget:
         })
 
     A slot REPLACES its value, so the chart redraws on every push. This is
-    where a chart belongs: nothing in the terminal displays `while25.viz`
+    where a chart belongs: nothing in While25 displays `while25.viz`
     (the console says so when a script calls it).
 
     Long form works too — `"series": "contract"` with a single `y` splits one
@@ -134,11 +136,11 @@ def text(slot: str, label: str = "") -> Widget:
 def view(slot: str, label: str = "") -> Widget:
     """A whole panel described as WHAT to show — reach for this first.
 
-    Push a dict with a `blocks` list and the terminal renders it in its own
+    Push a dict with a `blocks` list and While25 renders it in its own
     components: the same tiles, tables and badges every built-in panel uses.
-    You name TONES, never colours; the terminal formats every number, shows
+    You name TONES, never colours; While25 formats every number, shows
     the absent marker for a missing value, and applies its type scale. There
-    is no HTML and no CSS to get wrong, so every app looks like the terminal.
+    is no HTML and no CSS to get wrong, so every app looks like While25.
 
         ui.layout(ui.view("main"))
         ...
@@ -175,7 +177,7 @@ def view(slot: str, label: str = "") -> Widget:
     PANEL; mixed with other widgets it is one section among them.
 
     On the wire this is the same widget kind as `html` — the payload decides
-    how it renders — so an older terminal shows the dict as text rather than
+    how it renders — so an older While25 shows the dict as text rather than
     nothing.
     """
     s = str(slot).strip()
@@ -200,7 +202,7 @@ def html(slot: str, label: str = "") -> Widget:
             "  </div></div>"
             "</div>")
 
-    Build on the brand theme: the terminal's live tokens resolve inside
+    Build on the brand theme: the platform's live tokens resolve inside
     (`var(--color-amber)`, `--color-profit`, `--color-loss`, `--color-text-dim`,
     `--color-surface-2`, ...) and follow its light/dark switch; bare <h1>-<h4>,
     <table>, <p>, <small>, <pre>, <hr> and <a> are already styled; and the
@@ -212,15 +214,15 @@ def html(slot: str, label: str = "") -> Widget:
     `html` block in a `view` adds hover, and is optional.
 
     `label` is OPTIONAL here, unlike the other widgets: pass one to get the
-    terminal's small caption above the view, omit it and the markup stands on
+    platform's small caption above the view, omit it and the markup stands on
     its own. Declare `ui.html` as the layout's ONLY widget and the view
     becomes the WHOLE PANEL — full height, no caption, no padding. Mix it
     with other widgets and each html leaf is one section among them.
 
-    The terminal renders it in a sandboxed frame: scripts NEVER run —
+    While25 renders it in a sandboxed frame: scripts NEVER run —
     `<script>`, `on*` handlers and `javascript:` URLs are all inert. HTML and
     CSS only; compute in Python and push new markup. Links are opened by the
-    terminal in the system browser (https only).
+    platform in the system browser (https only).
     """
     s = str(slot).strip()
     if not s:
@@ -235,7 +237,7 @@ _RETIRED = ("equity", "stats", "drawdown", "benchmark", "currency")
 LOGIC_SECTIONS, LOGIC_LINES, LOGIC_NAME, LOGIC_LINE = 10, 12, 40, 240
 
 
-def check_logic(sections, fn: str = "") -> None:
+def check_logic(sections: object, fn: str = "") -> None:
     """Raises TypeError / ValueError naming the field unless `sections` is the
     `logic` backtest_block records: [{"name": str, "lines": [str, ...]}]
     within the limits. The parent's seal runs this same check (R-SHAPE)."""
@@ -265,7 +267,7 @@ def check_logic(sections, fn: str = "") -> None:
                 raise ValueError(f"{w}.lines[{j}] is {len(line)} characters; at most {LOGIC_LINE}")
 
 
-def _logic(logic) -> "list | None":
+def _logic(logic: object) -> list[dict[str, Any]] | None:
     """backtest_block's `logic` as [{"name", "lines"}]: a dict (its order the
     display order) or (name, lines) pairs; a line value one str or a list."""
     if logic is None:
@@ -277,7 +279,7 @@ def _logic(logic) -> "list | None":
     else:
         raise TypeError("backtest_block() logic must be a dict {name: lines} or a list of "
                         "(name, lines) pairs")
-    out = []
+    out: list[dict[str, Any]] = []
     for n, pair in enumerate(pairs):
         if not isinstance(pair, (list, tuple)) or len(pair) != 2:
             raise TypeError(f"backtest_block() logic[{n}] must be a (name, lines) pair")
@@ -288,11 +290,15 @@ def _logic(logic) -> "list | None":
     return out
 
 
-def backtest_block(trades, *retired, data=None, start_equity=0.0, capital=None, title=None,
-                   subtitle=None, notes=None, assume=None, logic=None, **unknown) -> dict:
-    """The results of a backtest as ONE block — the terminal draws the whole view.
+def backtest_block(trades: Iterable[dict[str, Any]] | None, *retired: Any,
+                   data: str | Sequence[str] | None = None, start_equity: float = 0.0,
+                   capital: float | None = None, title: str | None = None,
+                   subtitle: str | None = None, notes: str | None = None, assume: Any = None,
+                   logic: dict[str, str | list[str]] | Sequence[tuple[str, str | list[str]]] | None = None,
+                   **unknown: Any) -> dict[str, Any]:
+    """The results of a backtest as ONE block — the platform draws the whole view.
 
-    You hand over the trades and the history you built them on; the terminal
+    You hand over the trades and the history you built them on; the platform
     computes everything else and seals it, or refuses it with the rule it broke.
 
         span = while25.data.history_span("EQ:US:AAPL", "15m", "2025-01-01", "2025-06-30")
@@ -326,7 +332,7 @@ def backtest_block(trades, *retired, data=None, start_equity=0.0, capital=None, 
     a non-empty str: else TypeError or ValueError naming the field (the seal
     refuses a malformed one, R-SHAPE). The seal never interprets the words.
 
-    The terminal re-derives every trade from the bars it delivered and
+    The platform re-derives every trade from the bars it delivered and
     the venue's own facts, and computes the per-bar marked-to-market equity
     curve, drawdown, statistics and monthly table itself. A trade that does
     not re-derive, a price outside its bar, an id this module was never given
@@ -354,11 +360,11 @@ def backtest_block(trades, *retired, data=None, start_equity=0.0, capital=None, 
     """
     if retired:
         raise TypeError("backtest_block() takes the trades only: the equity curve (and stats, "
-                        "drawdown, benchmark, currency) is computed by the terminal; build each "
+                        "drawdown, benchmark, currency) is computed by the platform; build each "
                         "trade with while25.backtest.trade() and pass data=[answer ids]")
     for k in unknown:
         if k in _RETIRED:
-            raise TypeError(f"backtest_block() no longer accepts {k!r}: the terminal computes it "
+            raise TypeError(f"backtest_block() no longer accepts {k!r}: the platform computes it "
                             f"from the trades; build each trade with while25.backtest.trade()")
         raise TypeError(f"backtest_block() got an unexpected keyword argument {k!r}")
     if data is None:
@@ -380,33 +386,34 @@ _OPS = frozenset({"<", "<=", ">", ">=", "==", "between", "crosses_above", "cross
 _TONES = frozenset({"money", "profit", "loss", "active", "attention", "error", "muted", "neutral"})
 
 
-def strategy_block(strategy=None, *, open="auto", sections=None, title=None, capital=None,
-                   **unknown) -> dict:
-    """A live strategy's reconciled figures as ONE block, drawn by the terminal.
+def strategy_block(strategy: str | None = None, *, open: str | Literal[False] = "auto",
+                   sections: Sequence[str] | None = None, title: str | None = None,
+                   capital: float | None = None, **unknown: Any) -> dict[str, Any]:
+    """A live strategy's reconciled figures as ONE block, drawn by the platform.
 
-    The terminal fills it from the same data as the Live Strategies panel
+    The platform fills it from the same data as the Live Strategies panel
     (holdings, working orders, combos, log, Open / Closed / Total P&L), so the
     two never disagree. The script says WHERE it goes and nothing else.
 
         while25.ui.push("main", {"blocks": [while25.ui.strategy_block()]})
 
-    `strategy`: a module id; None is the module doing the push (the terminal stamps
+    `strategy`: a module id; None is the module doing the push (the platform stamps
     it). `open`: which tab the details open on ("auto" | "holds" | "working" |
     "combos" | "log"), or False for folded. `sections`: a subset of
-    ["holds", "working", "combos", "log"]; the terminal fixes their order.
+    ["holds", "working", "combos", "log"]; the platform fixes their order.
     `title`: the display name (None: the module's label).
     `capital`: what the strategy was given to trade, in the currency it trades
-    in (e.g. 5000). The terminal draws its equity curve from it: capital plus
-    the terminal's own Total P&L, the % read against it, the capital shown as
+    in (e.g. 5000). The platform draws its equity curve from it: capital plus
+    the platform's own Total P&L, the % read against it, the capital shown as
     declared by the script. A positive number; None: no curve baseline.
 
     No figure may be passed: any other keyword raises TypeError naming it, and
-    The terminal drops every other key from a hand-built {"kind": "strategy"}.
-    Capital is the one stated INPUT, never a result the terminal shows as its own.
+    the platform drops every other key from a hand-built {"kind": "strategy"}.
+    Capital is the one stated INPUT, never a result the platform shows as its own.
     """
     for k in unknown:
         raise TypeError(f"strategy_block() got an unexpected keyword argument {k!r}: its figures "
-                        f"come from the terminal, never the script")
+                        f"come from the platform, never the script")
     if strategy is not None:
         if not isinstance(strategy, str):
             raise TypeError("strategy_block() strategy must be a module id (str) or None")
@@ -432,15 +439,16 @@ def strategy_block(strategy=None, *, open="auto", sections=None, title=None, cap
             "title": title, "capital": capital}
 
 
-def rule(label, value, op, target, *, prev=None, near=None, unit=None, fmt=None) -> dict:
-    """One rule of a `conditions` block. The terminal judges it, never the script.
+def rule(label: str, value: Any, op: str, target: Any, *, prev: Any = None, near: Any = None,
+         unit: str | None = None, fmt: str | None = None) -> dict[str, Any]:
+    """One rule of a `conditions` block. The platform judges it, never the script.
 
     `op`: < <= > >= == between crosses_above crosses_below. `between` takes
     `target=[lo, hi]` with lo <= hi; a crossing needs `prev` (the value one step
     earlier): crosses_above is met when prev <= target < value. `near`: an
     absolute amount in the value's units, the band the progress bar fills
     across. `unit`: a word after the distance ("+32 pts"). `fmt`: a suffix the
-    terminal glues onto every figure of the rule, its value, target and
+    platform glues onto every figure of the rule, its value, target and
     distance (fmt="x" shows "1.8x"); not a number format. `value=None` is "not
     known yet" (shown as the absent marker and not met), never 0.
 
@@ -470,18 +478,19 @@ def rule(label, value, op, target, *, prev=None, near=None, unit=None, fmt=None)
         raise ValueError("rule() near must be greater than 0")
     _str_or_none("rule", "unit", unit)
     _str_or_none("rule", "fmt", fmt)
-    out = {"label": label, "value": value, "op": op, "target": target}
+    out: dict[str, Any] = {"label": label, "value": value, "op": op, "target": target}
     out.update({k: v for k, v in (("prev", prev), ("near", near), ("unit", unit), ("fmt", fmt))
                 if v is not None})
     return out
 
 
-def conditions(title, rules, *, need="all") -> dict:
+def conditions(title: str, rules: Sequence[dict[str, Any]], *,
+               need: str | int = "all") -> dict[str, Any]:
     """How close the strategy is to its signal: rules built with `rule()`.
 
     `need`: "all", "any", or how many must be met (an int of 1 or more; more
     than the rules is simply never met, so leaving an unknown rule out never
-    raises). The terminal shows each rule met or not yet, its distance, and
+    raises). The platform shows each rule met or not yet, its distance, and
     "k of n met".
     """
     _str_or_none("conditions", "title", title, none_ok=False)
@@ -495,40 +504,41 @@ def conditions(title, rules, *, need="all") -> dict:
     return {"kind": "conditions", "title": title, "need": need, "rules": list(rules)}
 
 
-def level(label, value, *, tone=None) -> dict:
+def level(label: str, value: Any, *, tone: str | None = None) -> dict[str, Any]:
     """One level of a `levels` block. Tone a stop `loss` and a target `profit`
-    and the terminal shows reward/risk. `value=None` (or a NaN): not placed
+    and the platform shows reward/risk. `value=None` (or a NaN): not placed
     yet, e.g. a stop computed from a price that has not arrived. A display
     helper never halts the strategy over a level it cannot place yet."""
     _label("level", label)
-    out = {"label": label, "value": _num("level", "value", value, none_ok=True)}
+    out: dict[str, Any] = {"label": label, "value": _num("level", "value", value, none_ok=True)}
     if tone is not None:
         out["tone"] = _tone("level", tone)
     return out
 
 
-def levels(*, price, levels, title=None) -> dict:
+def levels(*, price: Any, levels: Sequence[dict[str, Any]],
+           title: str | None = None) -> dict[str, Any]:
     """The price against the strategy's own levels (built with `level()`), on
     one line with each distance in points and %. `price=None` (or a NaN):
     not known yet."""
     if not isinstance(levels, (list, tuple)) or not all(isinstance(x, dict) for x in levels):
         raise TypeError("levels() levels must be a list of level() results")
     _str_or_none("levels", "title", title)
-    out = {"kind": "levels", "price": _num("levels", "price", price, none_ok=True),
+    out: dict[str, Any] = {"kind": "levels", "price": _num("levels", "price", price, none_ok=True),
            "levels": list(levels)}
     if title is not None:
         out["title"] = title
     return out
 
 
-def timeline(events, *, title=None) -> dict:
+def timeline(events: Sequence[Sequence[Any]], *, title: str | None = None) -> dict[str, Any]:
     """What the strategy did and why. `events`: (t_ms, text) or
     (t_ms, text, tone) with `t_ms` an int (numpy's too) of epoch milliseconds;
-    the terminal shows them newest first in the app's own time format."""
+    the platform shows them newest first in the app's own time format."""
     if not isinstance(events, (list, tuple)):
         raise TypeError("timeline() events must be a list of (t_ms, text[, tone])")
     _str_or_none("timeline", "title", title)
-    out_events = []
+    out_events: list[dict[str, Any]] = []
     for ev in events:
         if not isinstance(ev, (list, tuple)) or len(ev) not in (2, 3):
             raise ValueError(f"timeline() events must be (t_ms, text[, tone]), not {ev!r}")
@@ -540,17 +550,19 @@ def timeline(events, *, title=None) -> dict:
             raise ValueError("timeline() t must be epoch ms, not negative")
         if not isinstance(text, str):
             raise TypeError("timeline() text must be a str")
-        e = {"t": t, "text": text}
+        e: dict[str, Any] = {"t": t, "text": text}
         if tone is not None:
             e["tone"] = _tone("timeline", tone)
         out_events.append(e)
-    head = {"kind": "timeline"} if title is None else {"kind": "timeline", "title": title}
+    head: dict[str, Any] = {"kind": "timeline"} if title is None else {"kind": "timeline", "title": title}
     return {**head, "events": out_events}
 
 
-def chart_block(spec, *, title=None, live=False) -> dict:
+def chart_block(spec: dict[str, Any] | Sequence[float], *, title: str | None = None,
+                live: bool = False) -> dict[str, Any]:
     """The `chart` block: a Wiz-shaped spec dict (see `ui.chart`), or a bare
     list of numbers for a sparkline. `live=True` buys the SVG fast path."""
+    out: dict[str, Any]
     if isinstance(spec, dict):
         out = {"kind": "chart", "spec": spec}
     elif isinstance(spec, (list, tuple)):
@@ -566,7 +578,7 @@ def chart_block(spec, *, title=None, live=False) -> dict:
     return out
 
 
-def custom(title, *, html) -> dict:
+def custom(title: str, *, html: str) -> dict[str, Any]:
     """Your own markup as one block, framed and labelled "From the script ·
     custom". Sandboxed, scripts never run. Text claiming "Reconciled by
     While25" or "Sealed by While25" is refused (R-IMPERSONATE)."""
@@ -575,21 +587,21 @@ def custom(title, *, html) -> dict:
     return {"kind": "custom", "title": title, "html": html}
 
 
-def _is_num(v) -> bool:
+def _is_num(v: object) -> bool:
     """A real number: int, float, Decimal, numpy's, or pandas' missing value
     (pd.NA, a nullable column's NaN); never a bool (numpy's bool_ is no
     numbers.Real either)."""
     return (isinstance(v, (numbers.Real, Decimal)) and not isinstance(v, bool)) or _is_na(v)
 
 
-def _is_na(v) -> bool:
+def _is_na(v: object) -> bool:
     """pd.NA, read without importing pandas: only a script that already
     imported it can hold one."""
     na = getattr(sys.modules.get("pandas"), "NA", None)
     return na is not None and v is na
 
 
-def _num(fn, field, v, *, none_ok=False):
+def _num(fn: str, field: str, v: Any, *, none_ok: bool = False) -> int | float | None:
     """A plain int or float for the JSON (a Decimal or numpy number becomes
     one: a display figure), or None when allowed. A NaN or infinite number is
     None too, "not known yet": a pandas indicator is NaN while it warms up, and
@@ -603,22 +615,22 @@ def _num(fn, field, v, *, none_ok=False):
         return None                # pd.NA, Decimal NaN / sNaN / Infinity (float() raises on sNaN)
     if isinstance(v, numbers.Integral):
         return int(v)
-    f = float(v)
+    f = float(cast(Any, v))
     return f if math.isfinite(f) else None
 
 
-def _str_or_none(fn, field, v, *, none_ok=True):
+def _str_or_none(fn: str, field: str, v: object, *, none_ok: bool = True) -> None:
     if not (isinstance(v, str) or (none_ok and v is None)):
         raise TypeError(f"{fn}() {field} must be a str")
 
 
-def _label(fn, label):
+def _label(fn: str, label: str) -> None:
     _str_or_none(fn, "label", label, none_ok=False)
     if not label.strip():
         raise ValueError(f"{fn}() label must not be blank")
 
 
-def _tone(fn, tone):
+def _tone(fn: str, tone: str) -> str:
     if tone not in _TONES:
         raise ValueError(f"{fn}() tone must be one of {sorted(_TONES)}")
     return tone
@@ -648,7 +660,7 @@ def _check_slots(root: Widget) -> None:
         stack.extend(w.children)
 
 
-def push(slot: str, value) -> None:
+def push(slot: str, value: Any) -> None:
     """Push a value into a declared slot of the running module's panel.
 
     The declaration (`ui.panel`, `ui.layout`) and the runtime push live under
@@ -677,4 +689,5 @@ def take_declaration() -> Panel | None:
 
 
 def reset() -> None:
+    """Drop THIS thread's declaration."""
     _declared.pop(_key(), None)

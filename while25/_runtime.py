@@ -14,7 +14,11 @@ from __future__ import annotations
 
 import threading
 from contextlib import contextmanager
-from typing import Any, Iterator
+from collections.abc import Iterator
+from typing import TYPE_CHECKING, Any
+
+if TYPE_CHECKING:
+    from ._api import Context
 
 _process_ctx: Any = None
 _thread = threading.local()
@@ -26,14 +30,15 @@ def bind(ctx: Any) -> None:
     _process_ctx = ctx
 
 
-def current() -> Any:
-    ctx = getattr(_thread, "override", None)
+def current() -> Context:
+    """The running module's context: the thread's override, else the process's."""
+    ctx: Context | None = getattr(_thread, "override", None)
     if ctx is None:
         ctx = _process_ctx
     if ctx is None:
         raise RuntimeError(
             "while25.* called outside a running module. The package-level API acts on "
-            "the module the terminal is running; in a test, wrap the call in "
+            "the module the platform is running; in a test, wrap the call in "
             "`with while25.use(fake_ctx):`.")
     return ctx
 

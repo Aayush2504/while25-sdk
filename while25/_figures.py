@@ -50,6 +50,10 @@ import math
 import numbers
 import re
 from decimal import Decimal, InvalidOperation
+from typing import TYPE_CHECKING, Any, cast
+
+if TYPE_CHECKING:
+    from .money import Money
 
 #: The wire's own limit (money.proto): "at most nine fraction digits".
 MAX_FRACTION_DIGITS = 9
@@ -105,7 +109,9 @@ def _fraction_digits(d: Decimal) -> int:
     absurd exponent costs nothing to refuse."""
     if d == 0:
         return 0
-    _, digits, exponent = d.as_tuple()
+    _, digits, exp = d.as_tuple()
+    # A finite value's exponent is an int ("n", "N", "F" are NaN and infinity).
+    exponent = cast(int, exp)
     if exponent >= 0:
         return 0
     trailing = 0
@@ -116,7 +122,7 @@ def _fraction_digits(d: Decimal) -> int:
     return max(0, -exponent - trailing)
 
 
-def _shown(x, d: Decimal) -> str:
+def _shown(x: object, d: Decimal) -> str:
     """The refused figure as the author passed it, for the message: a
     float's repr, plus its plain digits when the repr hid them behind an
     exponent and they are short enough to read ("1e-10 (0.0000000001)").
@@ -131,7 +137,7 @@ def _shown(x, d: Decimal) -> str:
     return repr(x)
 
 
-def _canon(x, what: str) -> str:
+def _canon(x: object, what: str) -> str:
     """One user-supplied figure, as the engine's canonical wire text.
 
     Accepts a Decimal, an int (a NumPy integer too), a str of plain decimal
@@ -209,7 +215,7 @@ def _normalise(d: Decimal) -> str:
     return sign + text
 
 
-def _dec(text: "str | None"):
+def _dec(text: str | None) -> Decimal | None:
     """Wire text as a Decimal, or None for an absent optional figure (an
     empty string is never a zero — it is the proto3 default an unset
     optional/required-in-name-only string field reads back as)."""
@@ -218,7 +224,7 @@ def _dec(text: "str | None"):
     return Decimal(text)
 
 
-def _money(m):
+def _money(m: Any) -> Money | None:
     """A wire Money submessage as a while25.Money, or None when there is
     none. Money carries no presence of its own — `optional Money` presence
     lives on the field that holds it — so the call site resolves that first:

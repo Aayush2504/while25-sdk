@@ -14,8 +14,9 @@ import re
 import threading
 from dataclasses import dataclass, field, replace
 from decimal import Decimal
+from collections.abc import Callable, Mapping
 from types import MappingProxyType
-from typing import Mapping
+from typing import Any, cast
 
 from . import _runtime
 from .backtest import Slippage
@@ -34,11 +35,11 @@ _CHOICES = {"costs": ("real", "zero", "custom"), "fills": ("touch", "through"),
 _PLAIN = re.compile(r"[0-9]+(\.[0-9]+)?")
 
 
-def _bad(p: str, name: str, value, why: str) -> While25Error:
+def _bad(p: str, name: str, value: object, why: str) -> While25Error:
     return While25Error(f"{p} {name} {value!r} {why}", "BAD_INPUT")
 
 
-def _plain(d):
+def _plain(d: Decimal | None) -> str | None:
     # Normalized: one value, one spelling ("6.50" and "6.5" fingerprint alike);
     # "f" keeps it plain (100 is "100", never "1E+2").
     return None if d is None else format(d.normalize(), "f")
@@ -93,7 +94,7 @@ class Assumptions:
             raise _bad(p, "sources", src, f"must give each of {', '.join(NAMES)} "
                        f"one of {', '.join(SOURCES)}")
 
-    def as_dict(self) -> dict:
+    def as_dict(self) -> dict[str, Any]:
         """Wire strings: plain decimals (no exponent), None when unset."""
         return {"costs": self.costs, "custom_flat": _plain(self.custom_flat),
                 "custom_pct": _plain(self.custom_pct), "slippage": _slip(self.slippage),
@@ -109,7 +110,8 @@ class Assumptions:
 _BUILT_INS = Assumptions()
 
 
-def _num(p: str, name: str, x, wire: bool, *, positive=False, hi=None) -> Decimal:
+def _num(p: str, name: str, x: object, wire: bool, *, positive: bool = False,
+         hi: int | None = None) -> Decimal:
     if wire:
         if not isinstance(x, str) or not _PLAIN.fullmatch(x):
             raise _bad(p, name, x, "is not a plain decimal (digits, an optional point)")
@@ -128,7 +130,7 @@ def _num(p: str, name: str, x, wire: bool, *, positive=False, hi=None) -> Decima
     return d.copy_abs()          # -0 reads 0
 
 
-def _slippage(p: str, x, wire: bool) -> Slippage:
+def _slippage(p: str, x: object, wire: bool) -> Slippage:
     if not wire:
         if not isinstance(x, Slippage):
             raise _bad(p, "slippage", x, "must be a backtest.Slippage "
@@ -138,14 +140,14 @@ def _slippage(p: str, x, wire: bool) -> Slippage:
     if x != "none" and not (kind in ("bps", "ticks") and _PLAIN.fullmatch(n)):
         raise _bad(p, "slippage", x, "is not none, bps:<n> or ticks:<n>")
     try:
-        return Slippage.parse(x)
+        return Slippage.parse(cast(str, x))     # the check above refused a non-str
     except While25Error as exc:
         raise _bad(p, "slippage", x, exc.message) from None
 
 
-def _values(get, p: str, wire: bool) -> dict:
+def _values(get: Callable[[str], Any], p: str, wire: bool) -> dict[str, Any]:
     """The fields `get` names (None = absent), each validated."""
-    out = {}
+    out: dict[str, Any] = {}
     for name in FIELDS:
         x = get(name)
         if x is None:
@@ -162,7 +164,8 @@ def _values(get, p: str, wire: bool) -> dict:
     return out
 
 
-def _layer(base: Assumptions, vals: dict, source: str, p: str, *, stray_ok: bool) -> Assumptions:
+def _layer(base: Assumptions, vals: dict[str, Any], source: str, p: str, *,
+           stray_ok: bool) -> Assumptions:
     costs = vals.get("costs", base.costs)
     figures = {"custom_flat", "custom_pct"} & vals.keys()
     if costs == "custom":
@@ -187,24 +190,26 @@ def _layer(base: Assumptions, vals: dict, source: str, p: str, *, stray_ok: bool
         capital=vals.get("capital", base.capital), sources=MappingProxyType(sources))
 
 
-def from_defaults(msg) -> Assumptions:
+def from_defaults(msg: Any) -> Assumptions:
     """The user's BacktestDefaults (proto or dict of wire strings) as a
     snapshot: set fields `your default`, the rest `built-in`. None or absent
     reads all built-in. Malformed: BAD_INPUT naming the field."""
     p = "backtest default"
     if msg is None:
         return Assumptions()
+    get: Callable[[str], Any]
     if isinstance(msg, Mapping):
         if extra := sorted(set(msg) - set(FIELDS)):
             raise _bad(p, extra[0], msg[extra[0]], f"is not one of {', '.join(FIELDS)}")
-        get = msg.get
+        get = cast("Callable[[str], Any]", msg.get)
     else:
-        def get(n):
+        def _field(n: str) -> Any:
             return getattr(msg, n) if msg.HasField(n) else None
+        get = _field
     return _layer(_BUILT_INS, _values(get, p, wire=True), YOURS, p, stray_ok=True)
 
 
-def from_dict(d) -> Assumptions:
+def from_dict(d: object) -> Assumptions:
     """as_dict()'s inverse, validated like from_defaults, keeping the recorded
     sources. What the parent rebuilds from a trade's record."""
     p = "recorded assumptions"
@@ -226,7 +231,7 @@ def from_dict(d) -> Assumptions:
 
 # ---- the script's read-only copy ---------------------------------------------
 
-_cache: tuple = (None, None)     # (ctx, Assumptions): one fetch per running module
+_cache: tuple[Any, Assumptions | None] = (None, None)     # (ctx, Assumptions): one fetch per running module
 _lock = threading.Lock()
 
 
@@ -245,10 +250,10 @@ def defaults() -> Assumptions:
         if _cache[0] is not ctx:
             reply = call("backtest_defaults", {})
             _cache = (ctx, from_dict(reply.get("assumptions")))
-        return _cache[1]
+        return cast(Assumptions, _cache[1])     # set above for this ctx
 
 
-def assume(**overrides) -> Assumptions:
+def assume(**overrides: Any) -> Assumptions:
     """defaults() with this backtest's own choices on top; each overridden
     assumption reads `this backtest`. Keys: costs, custom_flat, custom_pct,
     slippage (a Slippage), fills, same_bar, risk_free. Capital is

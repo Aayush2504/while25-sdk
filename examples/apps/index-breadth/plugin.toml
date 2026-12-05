@@ -1,0 +1,11 @@
+# A plugin is a folder with this file. Copy the folder, rename it, and install
+# it from the platform's plugin panel. The folder name must equal `name`.
+name = "index-breadth"         # lowercase, becomes the folder under plugins/
+version = "1.0.0"              # required: an unversioned plugin cannot be upgraded
+entrypoint = "main.py"         # run on install, and whenever you re-run it
+label = "Index Breadth"
+description = "S&P 500 or Nasdaq-100 breadth: members above their averages, new highs and lows, leaders and laggards."
+
+# Libraries beyond the core set. The platform checks these BEFORE installing and
+# refuses with the names it could not satisfy, so a user never sees ImportError.
+requires = []

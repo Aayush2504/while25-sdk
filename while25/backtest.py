@@ -4,7 +4,7 @@ None of these loops over bars, holds a position or decides when a trade
 happens: the script decides, and asks here what a fill on THIS bar costs and
 returns. Each answer is exact Decimal, computed under a fixed Decimal context
 (never the script's), with no clock and no randomness, and carries what it was
-derived from, so the terminal can recompute every trade a script reports
+derived from, so the platform can recompute every trade a script reports
 and refuse one that does not match.
 
     f_in  = backtest.fill(bar, "buy", "limit", instrument=inst, price=100,
@@ -16,7 +16,7 @@ exit_fill (not first_exit then fill) records the bracket, so the parent
 re-checks which level a bar touching both reached first; a plain fill() exit
 is not checked, and the sealed block says how many such exits it holds.
 
-A block of trades built here is sealed by the terminal or refused with
+A block of trades built here is sealed by the platform or refused with
 a rule id (R-SHAPE, R-DATA, R-WINDOW, R-TRADE-DERIVED, R-PRICE, R-FACTS,
 R-CURRENCY, R-FLAT, R-TIME; see while25.ui.backtest_block).
 
@@ -33,15 +33,18 @@ import math
 import numbers
 import re
 import unicodedata
+from collections.abc import Callable, Mapping
 from dataclasses import asdict, dataclass, field, is_dataclass, replace
 from datetime import date, datetime
 from decimal import (ROUND_HALF_EVEN, Context, Decimal, DivisionByZero, InvalidOperation,
                      Overflow, localcontext)
 from pathlib import Path
 from types import MappingProxyType
+from typing import Any, ParamSpec, TypeVar, cast
 from zoneinfo import ZoneInfo
 
 from . import _days
+from ._api import Figure
 from .errors import While25Error
 from .instruments import Instrument, _as_decimal
 from .universes import _registry
@@ -60,14 +63,17 @@ _RANK = {"open": 0, "limit": 1, "stop": 1, "close": 2}
 # A daily bar's length; intraday lengths are _days.STEP_MS.
 _DAY_MS = 86_400_000
 
+_P = ParamSpec("_P")
+_R = TypeVar("_R")
 
-def _side(side) -> str:
+
+def _side(side: str) -> str:
     if side not in _SIDES:
         raise While25Error(f"side must be 'buy' or 'sell', not {side!r}", "BAD_SIDE")
     return side
 
 
-def _positive(x, what: str, code: str) -> Decimal:
+def _positive(x: object, what: str, code: str) -> Decimal:
     """A finite, positive figure as an exact Decimal, or the refusal `code`."""
     # ponytail: a price at or below 0 is refused, which also refuses a real
     # negative futures price (WTI, 2020-04-20); a per-instrument "may go
@@ -81,7 +87,7 @@ def _positive(x, what: str, code: str) -> Decimal:
     return d
 
 
-def _bar(bar: dict) -> tuple:
+def _bar(bar: Mapping[str, Any]) -> tuple[int, Decimal, Decimal, Decimal, Decimal]:
     """(time, open, high, low, close) of one bar, exact, or BAD_BAR."""
     if not isinstance(bar, dict):
         raise While25Error(f"a bar is a dict, not {type(bar).__name__}", "BAD_BAR")
@@ -94,7 +100,7 @@ def _bar(bar: dict) -> tuple:
     return int(t), o, h, l, c
 
 
-def _iso_date(d) -> date:
+def _iso_date(d: object) -> date:
     """A stamped trading date. None or "": CALENDAR_UNKNOWN (no clock, so no
     date to cost on); not YYYY-MM-DD: BAD_BAR."""
     if d is None or d == "":
@@ -108,15 +114,15 @@ def _iso_date(d) -> date:
     raise While25Error(f"bar date must be YYYY-MM-DD, not {d!r}", "BAD_BAR")
 
 
-def _bar_date(bar: dict) -> str:
-    """The bar's exchange trading date as the terminal stamped it."""
+def _bar_date(bar: Mapping[str, Any]) -> str:
+    """The bar's exchange trading date as the platform stamped it."""
     if bar.get("interval") in ("1W", "1M"):
         raise While25Error(f"a {bar['interval']} bar spans many trading days and cannot date a "
                            f"fill; use daily or intraday bars", "BAD_BAR")
     return _iso_date(bar.get("date")).isoformat()
 
 
-def _bar_end(bar: dict, t: int) -> int:
+def _bar_end(bar: Mapping[str, Any], t: int) -> int:
     """When the bar ends: its time plus its interval's length. A bar naming
     no known interval has no end, so no fill on it can be ordered: BAD_BAR."""
     iv = bar.get("interval")
@@ -142,10 +148,10 @@ def _tick_or_refuse(inst: Instrument, p: Decimal) -> Decimal:
     return tick
 
 
-def _jsonable(o):
+def _jsonable(o: object) -> Any:
     """json.dumps(default=) for what a backtest hands the view: a Fill or
     Costs as its fields, a Decimal as its exact string. ctx.ui.push encodes
-    with it, and the terminal compares a re-derived trade in the same
+    with it, and the platform compares a re-derived trade in the same
     form."""
     if is_dataclass(o) and not isinstance(o, type):
         return asdict(o)
@@ -168,7 +174,7 @@ class Slippage:
         return Slippage()
 
     @staticmethod
-    def bps(n: float) -> "Slippage":
+    def bps(n: Figure) -> "Slippage":
         try:
             d = _as_decimal(n, "bps")
         except (ValueError, TypeError) as exc:
@@ -213,8 +219,9 @@ class Slippage:
                     # n x one tick would cross a step edge on the wrong
                     # increment (a sell from 3.10 three ticks down a 0.05 /
                     # 0.10 ladder is 2.90, not 2.80).
-                    start = inst.snap(price, mode="up" if sign > 0 else "down")
-                    return inst.offset(start, sign * int(self.n))
+                    # A tick is stated (above), so both land on the grid.
+                    start = cast(Decimal, inst.snap(price, mode="up" if sign > 0 else "down"))
+                    return cast(Decimal, inst.offset(start, sign * int(self.n)))
                 return price + sign * self.n * tick
             return price
 
@@ -235,11 +242,11 @@ class Fill:
     end: "int | None" = None     # the bar's end (time + interval): a close is known then
     slippage_stated: bool = True     # False: the assumption's default slippage applied
     fills: str = "touch"             # the fill style: touch | through
-    bracket: "dict | None" = None    # exit_fill: {"stop", "target", "rule"} as strings
+    bracket: "dict[str, str | None] | None" = None    # exit_fill: {"stop", "target", "rule"} as strings
     assume: str = ""                 # Assumptions.fingerprint() the fill was made under
 
 
-def _assumed(assume) -> "Assumptions":
+def _assumed(assume: object) -> "Assumptions":
     """assume= or, when None, the run's defaults(); anything else BAD_INPUT."""
     a = defaults() if assume is None else assume
     if not isinstance(a, Assumptions):
@@ -248,8 +255,9 @@ def _assumed(assume) -> "Assumptions":
     return a
 
 
-def fill(bar: dict, side: str, how: str, *, instrument: Instrument, price=None,
-         slippage: "Slippage | None" = None, assume: "Assumptions | None" = None) -> "Fill | None":
+def fill(bar: Mapping[str, Any], side: str, how: str, *, instrument: Instrument,
+         price: Figure | None = None, slippage: "Slippage | None" = None,
+         assume: "Assumptions | None" = None) -> "Fill | None":
     """The fill of one order on one bar, or None when the bar never reaches it.
 
     open / close: at that price (no `price`). limit: a buy fills iff
@@ -280,7 +288,7 @@ def fill(bar: dict, side: str, how: str, *, instrument: Instrument, price=None,
             if price is not None:
                 raise While25Error(f"a {how} fill takes no price", "BAD_PRICE")
             raw = o if how == "open" else c
-            level = None
+            level: Decimal | None = None
         else:
             if price is None:
                 raise While25Error(f"a {how} fill needs its price", "BAD_PRICE")
@@ -299,6 +307,7 @@ def fill(bar: dict, side: str, how: str, *, instrument: Instrument, price=None,
         final = instrument.snap(slipped, mode="up" if side == "buy" else "down")
     if final is None:
         _tick_or_refuse(instrument, slipped)
+    final = cast(Decimal, final)    # None only with no tick stated, refused above
     if final <= 0:
         raise While25Error(f"slippage {slippage.describe()} takes a {side} at {raw} to {final}, "
                            f"which is no price", "BAD_SLIPPAGE")
@@ -308,7 +317,8 @@ def fill(bar: dict, side: str, how: str, *, instrument: Instrument, price=None,
                 assume=a.fingerprint())
 
 
-def first_exit(bar: dict, side: str, *, stop, target, rule: "str | None" = None,
+def first_exit(bar: Mapping[str, Any], side: str, *, stop: Figure | None,
+               target: Figure | None, rule: "str | None" = None,
                assume: "Assumptions | None" = None) -> "str | None":
     """Which of a position's exits this bar reaches first: "stop", "target" or
     None. `side` is the position's entry side ("buy" = long). A bar that opens
@@ -331,7 +341,8 @@ def first_exit(bar: dict, side: str, *, stop, target, rule: "str | None" = None,
         raise While25Error(f"a {'long' if long else 'short'} position's stop {s} is on the wrong "
                            f"side of its target {g}", "BAD_PRICE")
 
-    def past(x, lvl, below):     # x reached lvl from above (below=True) or from below
+    def past(x: Decimal, lvl: Decimal | None, below: bool) -> bool:
+        # x reached lvl from above (below=True) or from below
         if lvl is None:
             return False
         if a.fills == "through":
@@ -347,7 +358,8 @@ def first_exit(bar: dict, side: str, *, stop, target, rule: "str | None" = None,
     return "stop" if hit_s else "target" if hit_g else None
 
 
-def exit_fill(bar: dict, side: str, *, instrument: Instrument, stop, target,
+def exit_fill(bar: Mapping[str, Any], side: str, *, instrument: Instrument,
+              stop: Figure | None, target: Figure | None,
               slippage: "Slippage | None" = None,
               assume: "Assumptions | None" = None) -> "Fill | None":
     """A position's bracket exit on this bar, or None when neither level is
@@ -365,13 +377,14 @@ def exit_fill(bar: dict, side: str, *, instrument: Instrument, stop, target,
              instrument=instrument, price=lvl, slippage=slippage, assume=a)
     plain = {k: None if v is None else format(_positive(v, k, "BAD_PRICE"), "f")
              for k, v in (("stop", stop), ("target", target))}
-    return replace(f, bracket={**plain, "rule": a.same_bar})
+    # first_exit() found the level reached, so the fill there exists.
+    return replace(cast(Fill, f), bracket={**plain, "rule": a.same_bar})
 
 
 # ---- costs ------------------------------------------------------------------------
 
 _BUNDLED = Path(__file__).resolve().parent / "_costs"
-_IN_TREE = None    # a test may point this at a directory; else $WHILE25_REGISTRY/costs
+_IN_TREE: Path | None = None    # a test may point this at a directory; else $WHILE25_REGISTRY/costs
 
 
 def _dir() -> Path:
@@ -385,9 +398,9 @@ def _dir() -> Path:
 
 
 @functools.lru_cache(maxsize=1)
-def _schedules() -> tuple:
+def _schedules() -> tuple[Mapping[str, Any], ...]:
     """Every schedule in the registry, rates as exact Decimals. Read once."""
-    out = []
+    out: list[dict[str, Any]] = []
     for path in sorted(_dir().rglob("*.json")):
         doc = json.loads(path.read_text(), parse_float=Decimal, parse_int=Decimal)
         out.extend(doc if isinstance(doc, list) else [doc])
@@ -398,7 +411,7 @@ def _schedules() -> tuple:
     return tuple(_freeze(s) for s in out)
 
 
-def _freeze(x):
+def _freeze(x: Any) -> Any:
     if isinstance(x, dict):
         return MappingProxyType({k: _freeze(v) for k, v in x.items()})
     if isinstance(x, list):
@@ -424,10 +437,10 @@ class Costs:
     schedule: str                # "<statutory>+<broker>"
     rate_set: str                # "<statutory effective_from>+<broker effective_from>"
     backdated: bool = False      # the broker's first rate set used before its date
-    derivation: dict = field(default_factory=dict)
+    derivation: "dict[str, Any]" = field(default_factory=dict)
 
 
-def _one(matches: list, what: str) -> dict:
+def _one(matches: list[Mapping[str, Any]], what: str) -> Mapping[str, Any]:
     if not matches:
         raise While25Error(f"no {what} cost schedule; refused rather than costed as zero", "COSTS_UNKNOWN")
     if len(matches) > 1:
@@ -436,7 +449,8 @@ def _one(matches: list, what: str) -> dict:
     return matches[0]
 
 
-def _rate_set(sched: dict, on: date, *, may_backdate: bool) -> "tuple[dict, bool]":
+def _rate_set(sched: Mapping[str, Any], on: date, *,
+              may_backdate: bool) -> tuple[Mapping[str, Any], bool]:
     """The last rate set in force on `on`, and whether it was backdated.
     Only a broker tariff (undated pages) may be backdated to its first set."""
     sets = sched["rate_sets"]
@@ -453,15 +467,15 @@ def _rate_set(sched: dict, on: date, *, may_backdate: bool) -> "tuple[dict, bool
     return rs, False
 
 
-def _charges(sched: dict, rs: dict, side: str, product: str, price: Decimal, qty: Decimal,
-             mult: Decimal) -> "dict[str, Decimal]":
+def _charges(sched: Mapping[str, Any], rs: Mapping[str, Any], side: str, product: str,
+             price: Decimal, qty: Decimal, mult: Decimal) -> dict[str, Decimal]:
     """Every charge of one rate set that applies to this fill. No rounding:
     the registry states none."""
     value = price * qty * mult
     applies = [c for c in rs["charges"] if c["side"] in (side, "both") and c["product"] in (product, "any")]
-    amounts: dict = {}
+    amounts: dict[str, Decimal] = {}
 
-    def clamp(c, amount):
+    def clamp(c: Mapping[str, Any], amount: Decimal) -> Decimal:
         if c["min"] is not None:
             amount = max(amount, c["min"])
         if c["max"] is not None:
@@ -516,7 +530,7 @@ def _norm_symbol(symbol: str) -> str:
     return s
 
 
-def _class_of(stat, key: CostKey) -> "str | None":
+def _class_of(stat: Mapping[str, Any], key: CostKey) -> str | None:
     """The kind the statutory schedule's `non_equity` list gives the symbol
     (equity_etf, other_etf, SGB, ...), or None for an equity. COSTS_UNKNOWN
     where the list is required and missing, or there is no symbol."""
@@ -533,8 +547,9 @@ def _class_of(stat, key: CostKey) -> "str | None":
         return None
     # ponytail: a broker's series suffix ("SGBAUG28V-GB") is cut at the last
     # "-"; only a listed symbol can match, so "BAJAJ-AUTO" is never refused.
+    symbols: Mapping[str, frozenset[str]] = ne["symbols"]
     for sym in dict.fromkeys((norm, norm.rsplit("-", 1)[0])):
-        for kind, listed in ne["symbols"].items():
+        for kind, listed in symbols.items():
             if sym in listed:
                 return kind
     return None
@@ -555,11 +570,11 @@ _COSTS_WAY_OUT = ("; zero or custom costs need no cost schedule: choose them in 
                   "choice on every trade")
 
 
-def _says_the_way_out(fn):
+def _says_the_way_out(fn: Callable[_P, _R]) -> Callable[_P, _R]:
     """A COSTS_UNKNOWN leaving `fn` carries _COSTS_WAY_OUT, once (costs()
     calls cost_for()). The same error, its code and traceback kept."""
     @functools.wraps(fn)
-    def wrapped(*args, **kwargs):
+    def wrapped(*args: _P.args, **kwargs: _P.kwargs) -> _R:
         try:
             return fn(*args, **kwargs)
         except While25Error as e:
@@ -571,7 +586,8 @@ def _says_the_way_out(fn):
 
 
 @_says_the_way_out
-def cost_for(key: CostKey, side: str, price, qty, *, product: str, on: date, multiplier) -> Costs:
+def cost_for(key: CostKey, side: str, price: Figure, qty: Figure, *, product: str, on: date,
+             multiplier: Figure | None) -> Costs:
     """What one fill costs: the statutory schedule for (country, segment,
     exchange) plus the broker's for (country, segment, broker), each at the
     rate set in force on `on` (the fill's exchange-local trade date). Either
@@ -591,13 +607,13 @@ def cost_for(key: CostKey, side: str, price, qty, *, product: str, on: date, mul
 
     pool = [s for s in _schedules() if s["country"] == key.country and s["segment"] == key.segment]
 
-    def usable(s: dict) -> dict:
+    def usable(s: Mapping[str, Any]) -> Mapping[str, Any]:
         if s.get("test_only") and key.broker != "test_broker":
             raise While25Error(f"{s['schedule']} is test_only and serves only test_broker, not "
                                f"{key.broker!r}", "COSTS_UNKNOWN")
         return s
 
-    def of(cls) -> list:
+    def of(cls: str | None) -> list[Mapping[str, Any]]:
         return [s for s in pool if cls in (s.get("classes") or (None,))]
 
     stat = usable(_one([s for s in of(None) if s["broker"] is None
@@ -608,16 +624,16 @@ def cost_for(key: CostKey, side: str, price, qty, *, product: str, on: date, mul
         # A listed non-equity is costed only from its class's own schedules.
         listed = (f"{key.symbol} is listed as {cls} on {key.exchange} ({stat['schedule']}, as of "
                   f"{stat['non_equity']['as_of']}): its charges are not equity charges")
-        stat = [s for s in of(cls) if s["broker"] is None and key.exchange in (s.get("exchanges") or ())]
-        if not stat:
+        stats = [s for s in of(cls) if s["broker"] is None and key.exchange in (s.get("exchanges") or ())]
+        if not stats:
             raise While25Error(f"{listed}, and no schedule for {cls} is in the registry",
                                "COSTS_UNKNOWN")
-        stat = usable(_one(stat, f"statutory {key.country} {key.segment} {key.exchange} {cls}"))
-        brk = [s for s in of(cls) if s["broker"] is not None and s["broker"] == key.broker]
-        if not brk:
+        stat = usable(_one(stats, f"statutory {key.country} {key.segment} {key.exchange} {cls}"))
+        brks = [s for s in of(cls) if s["broker"] is not None and s["broker"] == key.broker]
+        if not brks:
             raise While25Error(f"{listed}, and broker {key.broker!r} has no {cls} schedule (its "
                                f"published tariff states none)", "COSTS_UNKNOWN")
-        brk = usable(_one(brk, f"broker {key.broker!r} {key.country} {key.segment} {cls}"))
+        brk = usable(_one(brks, f"broker {key.broker!r} {key.country} {key.segment} {cls}"))
     else:
         brk = usable(_one([s for s in of(None) if s["broker"] is not None and s["broker"] == key.broker],
                           f"broker {key.broker!r} {key.country} {key.segment}"))
@@ -649,7 +665,7 @@ _SEGMENTS = {"EQ": "EQ", "EQUITY": "EQ", "FUT": "FUT", "FUTURE": "FUT",
              "OPT": "OPT", "OPTION": "OPT", "CRYPTO": "CRYPTO"}
 
 
-def _broker(instrument: Instrument, broker) -> str:
+def _broker(instrument: Instrument, broker: str | None) -> str:
     """The broker given, else the account's ("" when not stated)."""
     if broker is not None and (not isinstance(broker, str) or not broker):
         raise While25Error(f"broker must be a broker id or None (the account's), not {broker!r}",
@@ -657,7 +673,7 @@ def _broker(instrument: Instrument, broker) -> str:
     return broker if broker is not None else instrument.broker_id
 
 
-def _cost_key(instrument: Instrument, broker) -> CostKey:
+def _cost_key(instrument: Instrument, broker: str | None) -> CostKey:
     """The registry key, from what the engine states; never from the key."""
     brk = _broker(instrument, broker)
     missing = [name for name, v in (("exchange", instrument.exchange),
@@ -676,8 +692,8 @@ def _cost_key(instrument: Instrument, broker) -> CostKey:
 
 
 @_says_the_way_out
-def costs(instrument: Instrument, side: str, price, qty, *, product: str, on: date,
-          broker=None) -> Costs:
+def costs(instrument: Instrument, side: str, price: Figure, qty: Figure, *, product: str,
+          on: date, broker: str | None = None) -> Costs:
     """cost_for() with the key read from the instrument and the account
     (broker None = the account's broker)."""
     return cost_for(_cost_key(instrument, broker), side, price, qty, product=product, on=on,
@@ -693,7 +709,8 @@ def _in_order(entry: Fill, exit: Fill) -> None:
     one-bar order: open before limit / stop before close (never a close, then
     anything)."""
     same_bar = exit.time == entry.time and exit.end == entry.end
-    if entry.how != "open" and exit.time < entry.end and not (same_bar and entry.how != "close"):
+    # trade() refuses a fill with no end before it asks this.
+    if entry.how != "open" and exit.time < cast(int, entry.end) and not (same_bar and entry.how != "close"):
         raise While25Error(f"the {exit.how} exit at {exit.time} comes before the {entry.how} entry "
                            f"is known (its bar ends at {entry.end})", "BAD_FILL")
     if same_bar and _RANK.get(entry.how) == _RANK.get(exit.how) == 1:
@@ -725,12 +742,15 @@ def _stated_costs(a: "Assumptions", instrument: Instrument, side: str, price: De
     if not instrument.quote_currency:
         raise While25Error(f"the venue states no currency for {instrument.instrument_key}; its "
                            f"costs cannot be stated", "RULES_UNKNOWN")
+    lines: dict[str, Decimal]
     if a.costs == "zero":
         name, lines = "zero", {}
     else:
         name = f"custom: {_plain(a.custom_flat)} per order + {_plain(a.custom_pct)}% of turnover"
+        # Assumptions refuses custom costs without both figures.
+        flat, pct = cast(Decimal, a.custom_flat), cast(Decimal, a.custom_pct)
         with localcontext(_CTX):
-            lines = {"custom": a.custom_flat + a.custom_pct / 100 * price * q * m}
+            lines = {"custom": flat + pct / 100 * price * q * m}
     with localcontext(_CTX):
         total = sum(lines.values(), Decimal(0))
     return Costs(lines=lines, total=total, currency=instrument.quote_currency, schedule=name,
@@ -739,8 +759,9 @@ def _stated_costs(a: "Assumptions", instrument: Instrument, side: str, price: De
                                           "schedules": [name], "rate_sets": {}, "backdated": False})
 
 
-def _trade(key: "CostKey | None", instrument: Instrument, side: str, qty, entry: Fill, exit: Fill, *,
-           product: str, a: "Assumptions | None" = None, broker: "str | None" = None) -> dict:
+def _trade(key: "CostKey | None", instrument: Instrument, side: str, qty: Figure, entry: Fill,
+           exit: Fill, *, product: str, a: "Assumptions | None" = None,
+           broker: "str | None" = None) -> dict[str, Any]:
     """trade()'s arithmetic on an explicit cost key (None: costs `a` states,
     recorded on `broker`); each side costed on its fill's exchange trading date.
     `a` None reads the run's defaults()."""
@@ -802,8 +823,9 @@ def _trade(key: "CostKey | None", instrument: Instrument, side: str, qty, entry:
 
 
 @_says_the_way_out
-def trade(instrument: Instrument, side: str, qty, entry: Fill, exit: Fill, *, product: str,
-          broker=None, assume: "Assumptions | None" = None) -> dict:
+def trade(instrument: Instrument, side: str, qty: Figure, entry: Fill, exit: Fill, *,
+          product: str, broker: str | None = None,
+          assume: "Assumptions | None" = None) -> dict[str, Any]:
     """One round trip: gross = (exit - entry) x qty x multiplier (negated for
     a short), pnl = gross - both sides' costs.
 
@@ -839,11 +861,11 @@ def trade(instrument: Instrument, side: str, qty, entry: Fill, exit: Fill, *, pr
 @dataclass(frozen=True)
 class Session:
     date: date
-    bars: list
-    regular: "list | None"       # the regular-session bars; None when a flag is unknown
+    bars: "list[dict[str, Any]]"
+    regular: "list[dict[str, Any]] | None"   # the regular-session bars; None when a flag is unknown
 
 
-def sessions(answer: dict) -> "list[Session]":
+def sessions(answer: Mapping[str, Any]) -> list[Session]:
     """A history_span() answer's bars grouped by exchange trading day, on the
     clock the answer names (calendar_tz) and by the same rule its
     missing_days uses: an intraday series by its own daily pauses (a CME
@@ -868,7 +890,7 @@ def sessions(answer: dict) -> "list[Session]":
     bars.sort(key=lambda b: b["time"])
     times = [int(b["time"]) for b in bars]
     days = _days.trading_dates(times, interval, answer.get("calendar") == "24/7", tz)
-    grouped: dict = {}
+    grouped: dict[date, list[dict[str, Any]]] = {}
     for d, b in zip(days, bars):
         grouped.setdefault(d, []).append(b)
     return [Session(date=d, bars=bs,

@@ -1,7 +1,7 @@
 """The properties that make `pip install while25` worth doing.
 
 These are not style checks. Each one guards a promise the README makes to
-someone who does not have the terminal.
+someone who does not have the platform.
 """
 import ast
 import sys
@@ -27,13 +27,13 @@ def test_the_sdk_has_no_runtime_dependencies():
 def test_the_sdk_still_declares_nothing():
     """Adding to the runtime's environment must never leak into the SDK's own
     dependency list — `pip install while25` staying dependency-free is what lets
-    an author unit-test a strategy without a terminal."""
+    an author unit-test a strategy without the platform."""
     assert PYPROJECT["project"]["dependencies"] == []
 
 
 def test_the_sdk_never_imports_the_runtime():
     # The runtime imports `while25`, never the other way round. A single stray
-    # import would make the published package unusable off-terminal — and would
+    # import would make the published package unusable off-platform — and would
     # do it silently, because it would keep working in-tree. So the SDK may
     # import nothing but ALLOWED: no runtime package needs naming here.
     for path in (REPO / "while25").rglob("*.py"):
@@ -172,7 +172,7 @@ def test_package_data_declares_the_universes():
 
 
 def test_the_cost_and_universe_registries_load():
-    # Bundled in a pip install, $WHILE25_REGISTRY in the terminal's source tree:
+    # Bundled in a pip install, $WHILE25_REGISTRY in the platform's source tree:
     # either way a cost lookup and universe() have data to read.
     from while25 import backtest, universe, universes
     assert backtest._schedules()

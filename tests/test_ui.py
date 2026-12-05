@@ -93,7 +93,7 @@ def test_html_declares_a_slot_leaf_like_any_other_widget():
 def test_html_label_is_optional_unlike_the_other_widgets():
     # Every other leaf falls back to its slot name so an unnamed widget is
     # still identifiable. An html view usually writes its OWN heading, so a
-    # forced caption would be terminal chrome stacked on the author's title —
+    # forced caption would be platform chrome stacked on the author's title —
     # an empty label means "no caption", and the client honours that.
     ui.panel("p")
     ui.layout(ui.html("view"))
@@ -113,7 +113,7 @@ def test_html_needs_a_slot():
 def test_view_is_the_block_tree_name_for_the_same_html_slot():
     # The AI skill tells authors to reach for ui.view FIRST; on the wire it is
     # the html widget kind — the pushed payload (a dict with `blocks`) decides
-    # how the client renders it, so an older terminal shows the dict as text
+    # how the client renders it, so an older platform build shows the dict as text
     # rather than nothing.
     ui.reset()
     ui.panel("p", "P")

@@ -3,7 +3,7 @@
 The pure half of `while25.combo()`: reading the legs an author wrote, each a
 `while25.leg(...)` or a plain dict, into the one shape the wire carries, and
 refusing in words, before anything is sent, what the engine would refuse
-anyway. Nothing here talks to the terminal, so the rules are tested on their
+anyway. Nothing here talks to the platform, so the rules are tested on their
 own:
 
 - A leg is a contract (an option's instrument key, or the dict
@@ -30,6 +30,7 @@ from __future__ import annotations
 
 import numbers
 from decimal import Decimal
+from typing import Any
 
 from ._figures import _canon
 
@@ -57,11 +58,11 @@ ORDER_TYPES = ("MKT", "LMT")
 SIDES = ("BUY", "SELL")
 
 
-def contract_key(contract) -> str:
+def contract_key(contract: object) -> str:
     """The instrument key a leg's contract names: the key itself, or the
     "instrument_key" of the dict while25.option() returned ("key" on a
     contract row as a lookup lists it)."""
-    key = contract
+    key: object = contract
     if isinstance(contract, dict):
         key = contract.get("instrument_key") or contract.get("key")
         if not key:
@@ -76,7 +77,7 @@ def contract_key(contract) -> str:
     return key.strip()
 
 
-def side_word(side, where: str = "a leg") -> str:
+def side_word(side: object, where: str = "a leg") -> str:
     """BUY or SELL, from either in any capitals."""
     word = str(side if side is not None else "").strip().upper()
     if word not in SIDES:
@@ -84,7 +85,7 @@ def side_word(side, where: str = "a leg") -> str:
     return word
 
 
-def whole_count(value, what: str, top: int) -> int:
+def whole_count(value: object, what: str, top: int) -> int:
     """A whole number from 1 to `top`: an int, or a NumPy integer, never a
     bool, a float or text. 1.5 lots, or a ratio of True, is no count of
     anything, and a float that happens to be whole is refused with the rest
@@ -99,7 +100,7 @@ def whole_count(value, what: str, top: int) -> int:
     return n
 
 
-def limit_text(price, where: str = "a leg") -> "str | None":
+def limit_text(price: object, where: str = "a leg") -> str | None:
     """A leg's own limit as wire text, by place()'s rule for every price: None
     when absent; when stated, the canonical text of a figure above 0. A stated
     0 or less is no price, and is refused rather than sent."""
@@ -111,7 +112,7 @@ def limit_text(price, where: str = "a leg") -> "str | None":
     return text
 
 
-def order_type_word(order_type) -> str:
+def order_type_word(order_type: object) -> str:
     """"MKT" or "LMT", the order ticket's name written exactly so: every leg's."""
     word = str(order_type if order_type is not None else "")
     if word not in ORDER_TYPES:
@@ -121,7 +122,7 @@ def order_type_word(order_type) -> str:
     return word
 
 
-def bounded_text(value, what: str, top: int) -> str:
+def bounded_text(value: object, what: str, top: int) -> str:
     """`value` as text ("" for None), refused past `top` characters."""
     text = "" if value is None else str(value)
     if len(text) > top:
@@ -130,7 +131,8 @@ def bounded_text(value, what: str, top: int) -> str:
     return text
 
 
-def leg(contract, side, ratio=1, price=None) -> dict:
+def leg(contract: str | dict[str, Any], side: str, ratio: int = 1,
+        price: Decimal | float | str | None = None) -> dict[str, Any]:
     """One leg of a combo, for while25.combo():
 
         while25.leg(while25.option("SPY", "2026-11-20", "CALL", "ATM+2"), "SELL")
@@ -156,14 +158,14 @@ def leg(contract, side, ratio=1, price=None) -> dict:
             "price": Decimal(text) if text is not None else None}
 
 
-def _legs_named(nums: list) -> str:
+def _legs_named(nums: list[int]) -> str:
     """"leg 2", "legs 2 and 3", "legs 1, 2 and 4"."""
     if len(nums) == 1:
         return f"leg {nums[0]}"
     return "legs " + ", ".join(str(n) for n in nums[:-1]) + f" and {nums[-1]}"
 
 
-def wire_legs(legs, order_type) -> list:
+def wire_legs(legs: Any, order_type: object) -> list[dict[str, Any]]:
     """The combo's legs as CmdPyPlaceCombo carries them, in the order given:
     [{"instrument_key", "side", "ratio", "price"}], `price` the canonical text
     of the leg's own limit on an "LMT" combo, None on an "MKT" one.
@@ -174,6 +176,7 @@ def wire_legs(legs, order_type) -> list:
     side, ratio or price, a limit combo with a leg stating no price and a
     market combo with a leg stating one."""
     kind = order_type_word(order_type)
+    rows: list[Any] | None
     if isinstance(legs, (str, bytes, dict)):
         rows = None
     else:
@@ -190,8 +193,8 @@ def wire_legs(legs, order_type) -> list:
         if len(rows) == 1:
             why += ": one contract is an order of its own (while25.buy / while25.sell)"
         raise ValueError(why)
-    out: list = []
-    first_at: dict = {}
+    out: list[dict[str, Any]] = []
+    first_at: dict[str, int] = {}
     for n, raw in enumerate(rows, start=1):
         where = f"leg {n}"
         if not isinstance(raw, dict):

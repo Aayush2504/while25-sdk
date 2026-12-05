@@ -4,7 +4,7 @@ ONE indicator, ONE label, N lines. A custom Bollinger is a single entry on the
 chart with three plots under it — not three unrelated series the user has to
 recognise as belonging together and configure one at a time.
 
-Everything here maps onto what the terminal's own indicators already use, so a
+Everything here maps onto what the platform's own indicators already use, so a
 Python indicator is not a second-class citizen: the same settings dialog edits
 it, the same style overrides apply, and a user can recolour or re-thickness any
 line exactly as they would for a built-in.
@@ -13,6 +13,7 @@ Declared, not drawn. The author says what the shape IS; While25 renders it. That
 is what keeps a plugin from being able to break the chart's look or its
 rendering performance.
 """
+from collections.abc import Iterable, Sequence
 from dataclasses import dataclass, field
 
 # Matches the chart's LineStyleKey exactly. A value outside this set would be
@@ -105,10 +106,10 @@ class Band:
 @dataclass
 class Style:
     """The whole appearance of an indicator, as declared."""
-    plots: list = field(default_factory=list)
-    fills: list = field(default_factory=list)
-    levels: list = field(default_factory=list)
-    bands: list = field(default_factory=list)
+    plots: list[Plot] = field(default_factory=list)
+    fills: list[Fill] = field(default_factory=list)
+    levels: list[Level] = field(default_factory=list)
+    bands: list[Band] = field(default_factory=list)
     overlay: bool = True
     # A fixed scale for bounded indicators (RSI 0-100), so the pane does not
     # autoscale to whatever the data happens to span.
@@ -117,7 +118,8 @@ class Style:
     precision: int | None = None
 
 
-def validate(plots, fills=(), levels=(), bands=()) -> None:
+def validate(plots: Sequence[Plot], fills: Iterable[Fill] = (), levels: Iterable[Level] = (),
+             bands: Iterable[Band] = ()) -> None:
     """Refuse a declaration the chart cannot honour, at DECLARATION time.
 
     Catching it here means the author sees it when they run the file, rather

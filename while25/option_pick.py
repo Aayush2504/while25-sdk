@@ -2,7 +2,7 @@
 
 The pure half of `while25.option()`: reading what the author wrote ("26th",
 "ATM+2", "CE"), and choosing the expiry and the strike from the lists the
-terminal answers with. Nothing here talks to the terminal, so the rules are
+platform answers with. Nothing here talks to the platform, so the rules are
 tested on their own — and they are the Options Builder's:
 
 - ATM is the listed strike nearest the money, a tie going to the HIGHER strike
@@ -22,6 +22,7 @@ import calendar
 import re
 from dataclasses import dataclass
 from datetime import date, datetime
+from collections.abc import Iterable, Sequence
 from decimal import Decimal, InvalidOperation
 
 from .errors import While25Error
@@ -36,7 +37,7 @@ _ISO = re.compile(r"^(\d{4})-(\d{2})-(\d{2})$")
 _COMPACT = re.compile(r"^(\d{4})(\d{2})(\d{2})$")
 
 
-def parse_right(right) -> str:
+def parse_right(right: object) -> str:
     """'C' or 'P'. CALL / PUT, C / P, CE / PE, in any capitals."""
     letter = _RIGHTS.get(str(right or "").strip().upper())
     if letter is None:
@@ -51,7 +52,7 @@ class StrikeSpec:
     offset: "int | None" = None
 
 
-def parse_strike(strike) -> StrikeSpec:
+def parse_strike(strike: object) -> StrikeSpec:
     """"ATM", "ATM+2", "ATM-2" (spaces and capitals as you like), or a price —
     a number or plain decimal text ("5000", 152.5, Decimal("24500"))."""
     if isinstance(strike, bool):
@@ -78,7 +79,7 @@ def parse_strike(strike) -> StrikeSpec:
     return StrikeSpec(price=price)
 
 
-def parse_settlement(settlement) -> str:
+def parse_settlement(settlement: object) -> str:
     """'pm' (the default: settles at the close) or 'am' (settles on the
     morning's opening prices — SPX monthlies)."""
     if settlement is None or str(settlement).strip() == "":
@@ -89,7 +90,7 @@ def parse_settlement(settlement) -> str:
     return word
 
 
-def parse_atm_from(atm_from) -> str:
+def parse_atm_from(atm_from: object) -> str:
     """'options' (the default — the forward the option prices place, as the
     Options Builder centres on) or 'spot' (the underlying's own price, as the
     Option Chain panel marks by default)."""
@@ -118,7 +119,7 @@ def next_day_of_month(day: int, today: date) -> date:
     raise ValueError(f"no date falls on day {day}")    # unreachable: every year has a 31st
 
 
-def target_date(expiry, today: date) -> date:
+def target_date(expiry: object, today: date) -> date:
     """The date an expiry spec names. A date ("2026-11-20", "20261120", a
     `date` or `datetime`), or a day of the month ("26", "26th", 26): the next
     date on or after today that falls on it."""
@@ -146,8 +147,8 @@ def target_date(expiry, today: date) -> date:
         f"not {expiry!r}")
 
 
-def board_for(target: date, settlement: str, expiries, morning_expiries,
-              underlying: str) -> str:
+def board_for(target: date, settlement: str, expiries: Iterable[str],
+              morning_expiries: Iterable[str], underlying: str) -> str:
     """The board to read for `target`: "YYYY-MM-DD AM" for the morning-settled
     board of a date that lists both kinds, else the plain date. Refused
     (NO_EXPIRY) when the date lists no expiry, naming the nearest that do."""
@@ -165,18 +166,22 @@ def board_for(target: date, settlement: str, expiries, morning_expiries,
         "NO_EXPIRY")
 
 
-def nearest_index(strikes, money: Decimal) -> int:
+def nearest_index(strikes: Iterable[Decimal], money: Decimal) -> int:
     """Index of the listed strike nearest `money`, a tie going to the higher
     strike, whichever order the list is in. -1 for an empty list."""
-    best, gap, best_strike = -1, None, None
+    best: int = -1
+    gap: Decimal | None = None
+    best_strike: Decimal | None = None
     for i, k in enumerate(strikes):
         g = abs(k - money)
-        if gap is None or g < gap or (g == gap and k > best_strike):
+        # best_strike is set whenever gap is: the check is for the type checker.
+        if gap is None or g < gap or (g == gap and best_strike is not None
+                                      and k > best_strike):
             best, gap, best_strike = i, g, k
     return best
 
 
-def within_list(strikes, money: Decimal) -> bool:
+def within_list(strikes: Iterable[Decimal], money: Decimal) -> bool:
     """Whether `money` lies on the listed strikes, half a step past either end
     included — the Options Builder's rule: past that, the end strike is not
     the money."""
@@ -188,7 +193,8 @@ def within_list(strikes, money: Decimal) -> bool:
     return ks[0] - low_step / 2 <= money <= ks[-1] + high_step / 2
 
 
-def pick_strike_index(strikes, spec: StrikeSpec, money: "Decimal | None") -> int:
+def pick_strike_index(strikes: Sequence[Decimal], spec: StrikeSpec,
+                      money: Decimal | None) -> int:
     """Index into `strikes` (ascending) of the strike `spec` names.
 
     A price must be one that is listed — never rounded onto a neighbour

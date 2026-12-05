@@ -3,7 +3,7 @@
 
 None of them loops over bars, holds a position or decides a trade: each takes
 one bar / one fill / one key and returns what it computed with the derivation
-to recompute it. The terminal re-runs the same functions to verify a
+to recompute it. The platform re-runs the same functions to verify a
 script's trades, so every result is exact Decimal and identical on a re-run.
 """
 import json

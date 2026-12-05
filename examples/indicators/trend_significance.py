@@ -1,33 +1,39 @@
-"""Trend Significance — is the drift in the last N closes real, or is it noise?
+"""Trend significance: is the drift in the last N closes real, or noise?
 
-Fits an ordinary least-squares line through the last `length` closes and divides
-the slope by its own standard error. What comes back is the slope's
-t-statistic: how many standard errors the fitted trend sits away from flat.
+Fits a least-squares line through the last `length` closes and draws the
+slope's t-statistic as a histogram in its own pane, with the +/-2 line shaded.
+Use it to compare trend strength across symbols: a t-statistic has no units.
 
-A slope on its own says very little. Two instruments can both drift 0.4 points
-a bar and mean completely different things — one a clean ramp, the other a
-coin-flip that happened to land the same way twenty times. Dividing by the
-standard error is what separates them, and it is also why this reads the same
-on a 50-rupee stock as on a 24,000-point index: a t-statistic carries no units,
-so there is nothing to normalise and nothing to re-tune per symbol.
-
-The sign is the direction; |t| is how firmly the window leans that way.
-
-WHAT THE +/-2 LINE DOES AND DOES NOT MEAN. Two is the textbook 5% critical
-value, and it earns that meaning only when the regression's residuals are
-independent. The residuals of a PRICE LEVEL are not — a price series is close
-to a random walk, so consecutive residuals are strongly autocorrelated and the
-statistic is inflated well past what the t-table assumes. Simulated here: on a
-driftless random walk |t| clears 2 about 72% of the time; on the i.i.d. noise
-the threshold is actually calibrated for, 6%. So read this as a RELATIVE
-strength-of-trend reading — comparable across symbols and across bars, which
-is the useful part — and not as a 5% significance test on price levels. If you
-want the textbook reading back, fit the same line to log RETURNS rather than
-closes: differencing is what removes the unit root.
-
-Runs on `pip install while25` alone. `t_statistic` and `t_series` are plain
-functions over plain lists, so the arithmetic can be tested without a terminal.
+Shows: Indicator, Plot(plot_type="histogram"), Level, Band, a callable warmup, while25.bars, pure helper functions.
 """
+# Fits an ordinary least-squares line through the last `length` closes and divides
+# the slope by its own standard error. What comes back is the slope's
+# t-statistic: how many standard errors the fitted trend sits away from flat.
+#
+# A slope on its own says very little. Two instruments can both drift 0.4 points
+# a bar and mean completely different things — one a clean ramp, the other a
+# coin-flip that happened to land the same way twenty times. Dividing by the
+# standard error is what separates them, and it is also why this reads the same
+# on a $50 stock as on a 6,000-point index: a t-statistic carries no units,
+# so there is nothing to normalise and nothing to re-tune per symbol.
+#
+# The sign is the direction; |t| is how firmly the window leans that way.
+#
+# WHAT THE +/-2 LINE DOES AND DOES NOT MEAN. Two is the textbook 5% critical
+# value, and it earns that meaning only when the regression's residuals are
+# independent. The residuals of a PRICE LEVEL are not — a price series is close
+# to a random walk, so consecutive residuals are strongly autocorrelated and the
+# statistic is inflated well past what the t-table assumes. Simulated here: on a
+# driftless random walk |t| clears 2 about 72% of the time; on the i.i.d. noise
+# the threshold is actually calibrated for, 6%. So read this as a RELATIVE
+# strength-of-trend reading — comparable across symbols and across bars, which
+# is the useful part — and not as a 5% significance test on price levels. If you
+# want the textbook reading back, fit the same line to log RETURNS rather than
+# closes: differencing is what removes the unit root.
+#
+# Runs on `pip install while25` alone. `t_statistic` and `t_series` are plain
+# functions over plain lists, so the arithmetic can be tested without the platform.
+
 import math
 
 import while25
@@ -49,7 +55,7 @@ THRESHOLD = 2.0
 # the chart's price-to-pixel conversion stays in a sane numeric range.
 ZONE_EDGE = 1000.0
 
-# The terminal's own chart tokens, so this reads as one of the built-ins
+# The platform's own chart tokens, so this reads as one of the built-ins
 # rather than as a plugin in a colour of its own invention.
 AMBER = "#E8A817"
 DIM = "#524C46"

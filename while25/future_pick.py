@@ -2,7 +2,7 @@
 
 The pure half of `while25.future()`: reading which contract the author asked
 for ("front", "next", "2027-03") and choosing it from the root's live
-contracts as the engine lists them. Nothing here talks to the terminal, so
+contracts as the engine lists them. Nothing here talks to the platform, so
 the rules are tested on their own:
 
 - "front" is the contract the chart's continuous line for the root is on now,
@@ -20,13 +20,14 @@ neighbouring contract instead.
 from __future__ import annotations
 
 import re
+from typing import Any
 
 from .errors import While25Error
 
 _MONTH = re.compile(r"^(\d{4})-?(\d{2})$")
 
 
-def parse_expiry(expiry) -> str:
+def parse_expiry(expiry: object) -> str:
     """"front", "next", or a contract month as "YYYY-MM" ("2027-03" or
     "202703"), in any capitals."""
     text = "front" if expiry is None else str(expiry).strip().lower()
@@ -39,11 +40,12 @@ def parse_expiry(expiry) -> str:
         f'expiry must be "front", "next" or a contract month like "2027-03", not {expiry!r}')
 
 
-def _months(contracts: list) -> str:
+def _months(contracts: list[dict[str, Any]]) -> str:
     return ", ".join(c["month"] for c in contracts) or "none"
 
 
-def pick(spec: str, contracts: list, front_key: str, has_line: bool, root: str) -> dict:
+def pick(spec: str, contracts: list[dict[str, Any]], front_key: str, has_line: bool,
+         root: str) -> dict[str, Any]:
     """The one contract `spec` names among `contracts` (live ones, by contract
     month, as the engine lists them)."""
     if spec in ("front", "next"):

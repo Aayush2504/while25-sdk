@@ -10,12 +10,18 @@ it at UTC midnight of that date).
 """
 from __future__ import annotations
 
-from collections import deque, namedtuple
+from collections import deque
 from datetime import date, datetime, timedelta, timezone
+from typing import NamedTuple
 from zoneinfo import ZoneInfo
 
 _EPOCH = datetime(1970, 1, 1, tzinfo=timezone.utc)
-_Unit = namedtuple("_Unit", "t_open t_close")
+
+
+class _Unit(NamedTuple):
+    t_open: int
+    t_close: int
+
 
 DAY_MS = 86_400_000
 # A gap between two bars is a daily pause when it is at least DAY_PAUSE_MS
@@ -55,7 +61,7 @@ def local_date(t_ms: int, tz: str) -> date:
     return (_EPOCH + timedelta(milliseconds=int(t_ms))).astimezone(ZoneInfo(tz)).date()
 
 
-def _pauses(units: list) -> "tuple[list, list]":
+def _pauses(units: list[_Unit]) -> tuple[list[int], list[int]]:
     """What an instrument's bars show of its trading days:
     each unit's close, and the end of the trading day each unit belongs to —
     the close of the last unit before the next daily pause, 0 when none comes
@@ -76,7 +82,7 @@ def _pauses(units: list) -> "tuple[list, list]":
     # indices left to right with gaps rising, so its right end is the
     # longest; an index is dropped once a longer-or-equal gap starts before
     # it (it leaves the window first and can never be the longest).
-    window: deque = deque()
+    window: deque[int] = deque()
     for j in range(len(gaps) - 1, -1, -1):
         k = j + 1
         if k < len(gaps):
@@ -96,7 +102,8 @@ def _pauses(units: list) -> "tuple[list, list]":
     return closes, ends
 
 
-def bar_days(times: list, interval_ms: int, round_the_clock: bool, tz: str) -> list:
+def bar_days(times: list[int], interval_ms: int, round_the_clock: bool,
+             tz: str) -> list[date]:
     """The trading day of each bar of an intraday series (bar open times,
     ascending), in order: by UTC day on a round-the-clock market, else by the
     series' own daily pauses, each day the date of its close on clock `tz`."""
@@ -114,7 +121,8 @@ def bar_days(times: list, interval_ms: int, round_the_clock: bool, tz: str) -> l
 DAILY = ("1D", "1W", "1M")
 
 
-def trading_dates(times: list, interval: str, round_the_clock: bool, tz: str) -> list:
+def trading_dates(times: list[int], interval: str, round_the_clock: bool,
+                  tz: str) -> list[date]:
     """The exchange trading date of each bar (open times, ascending), in
     order: a daily, weekly or monthly bar its own UTC date, an intraday bar by
     bar_days(). KeyError for an interval with no known bar length."""

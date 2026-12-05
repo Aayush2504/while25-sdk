@@ -1,13 +1,13 @@
 # while25
 
 **Write your own trading strategies, chart indicators and dashboards in plain Python,
-and run them inside the [While25](https://while25.com) trading terminal.**
+and run them inside the [While25](https://while25.com) trading platform.**
 
 [![PyPI](https://img.shields.io/pypi/v/while25)](https://pypi.org/project/while25/)
 [![Python](https://img.shields.io/pypi/pyversions/while25)](https://pypi.org/project/while25/)
 [![License](https://img.shields.io/badge/license-Apache--2.0-blue)](LICENSE)
 
-![A strategy in the code editor, beside the chart it trades](docs/images/terminal.webp)
+![A strategy in the code editor, beside the chart it trades](docs/images/workspace.webp)
 
 ## What you can build
 
@@ -16,7 +16,7 @@ and run them inside the [While25](https://while25.com) trading terminal.**
 | **Strategy** | Code that places orders when your rules say so | Buy when the price closes above last month's high |
 | **Indicator** | A line, histogram or zone drawn on the chart | Your own moving average or oscillator |
 | **Monitor** | Code that watches the market and alerts you | Tell me when my stock falls 3% in a day |
-| **App** | A panel of your own in the terminal | A dashboard of your positions and P&L |
+| **App** | A panel of your own in the platform | A dashboard of your positions and P&L |
 
 You write a Python class. While25 feeds it prices, sends its orders to your broker,
 and draws what it produces.
@@ -47,7 +47,7 @@ class BuyTheDip(Strategy):
             while25.buy("EQ:US:AAPL", 10)
 ```
 
-Open the **Code Editor** in While25, paste it, and press **Run**. The terminal
+Open the **Code Editor** in While25, paste it, and press **Run**. The platform
 shows the strategy as armed and lists every order it sends.
 
 ![A strategy running in the code editor](docs/images/strategy.webp)
@@ -83,10 +83,10 @@ with its settings in the same dialog as the built-in indicators.
 
 ![A custom indicator below the price chart](docs/images/indicator.webp)
 
-## Test it without the terminal
+## Test it without the platform
 
 Your strategy is an ordinary class, so `pytest` can run it. `while25.use()`
-swaps the terminal for a fake you control:
+swaps the platform for a fake you control:
 
 ```python
 import while25
@@ -97,11 +97,11 @@ def test_it_buys_after_a_big_fall():
     class FakeOrders:
         def buy(self, symbol, qty, **kw): sent.append((symbol, qty))
 
-    class FakeTerminal:
+    class FakePlatform:
         params = {}
         orders = FakeOrders()
 
-    fake = FakeTerminal()
+    fake = FakePlatform()
     with while25.use(fake):
         BuyTheDip().on_day(fake, {"open": 100.0, "close": 95.0})
     assert sent == [("EQ:US:AAPL", 10)]
@@ -118,6 +118,7 @@ The [guide](docs/guide.md) covers everything, one topic at a time:
 - [Options](docs/guide.md#options-one-contract-from-a-description), [combos](docs/guide.md#combos-several-option-legs-as-one-order) and [futures](docs/guide.md#futures-one-contract-from-a-root)
 - [Indicators](docs/guide.md#indicators) and [monitors](docs/guide.md#monitors), including asking the AI
 - [Panels and dashboards](docs/guide.md#a-panel)
+- [Backtests](docs/guide.md#the-backtest-block), and [backtesting without peeking ahead](docs/guide.md#backtesting-without-peeking-ahead)
 - [Limits](docs/guide.md#limits) and [what the SDK does not do](docs/guide.md#what-the-sdk-does-not-do)
 
 Ready-to-run code is in [examples/](examples).

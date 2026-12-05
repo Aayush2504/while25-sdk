@@ -20,14 +20,20 @@ declaration, and `self.tsla` is that module's own line with its own bars.
 """
 from __future__ import annotations
 
+from collections.abc import Iterable, Iterator
+from typing import TYPE_CHECKING, Any, overload
+
 from . import _runtime
 from .errors import While25Error
+
+if TYPE_CHECKING:
+    from ._api import Bar
 
 #: The most bars one line may keep: what one warm-up may fetch.
 MAX_KEEP = 10_000
 
 
-def bar_args(symbol: str, interval: str, hours: "str | None" = None) -> dict:
+def bar_args(symbol: str, interval: str, hours: str | None = None) -> dict[str, str]:
     """One bar line as its subscription carries it: {"symbol", "interval"},
     and "hours": "eth" for the full session. The ONE place the session word is
     judged, for `@on.bar(symbol, interval, hours=)` and `Bars(...)` alike.
@@ -58,53 +64,60 @@ class BarLine:
     its class. A list of bar dicts, oldest first, each as an `@on.bar` handler
     receives it."""
 
-    def __init__(self, symbol: str, interval: str, hours: "str | None", keep: int) -> None:
+    def __init__(self, symbol: str, interval: str, hours: str | None, keep: int) -> None:
         self.symbol = symbol
         self.interval = interval
         self.hours = hours
         self.keep = keep
         #: The bars, oldest first. Read it; the runtime writes it.
-        self.rows: list = []
+        self.rows: list[Bar] = []
 
     # ---- reading ----
 
     def __len__(self) -> int:
         return len(self.rows)
 
-    def __iter__(self):
+    def __iter__(self) -> Iterator[Bar]:
         return iter(self.rows)
 
-    def __getitem__(self, index):
+    @overload
+    def __getitem__(self, index: int) -> Bar: ...
+
+    @overload
+    def __getitem__(self, index: slice) -> list[Bar]: ...
+
+    def __getitem__(self, index: int | slice) -> Bar | list[Bar]:
         return self.rows[index]
 
     @property
-    def last(self) -> "dict | None":
+    def last(self) -> Bar | None:
         """The newest finished bar, or None before there is one."""
         return self.rows[-1] if self.rows else None
 
     @property
-    def closes(self) -> list:
+    def closes(self) -> list[float]:
         """Every bar's close, oldest first."""
         return [r["close"] for r in self.rows]
 
-    def indicator(self, cls, *, forming: bool = False, **params) -> dict:
+    def indicator(self, cls: type[Any], *, forming: bool = False,
+                  **params: Any) -> dict[str, Any]:
         """Work an indicator out from these bars: what its compute() returns.
         `forming=True` also counts the bar still forming on this line. Every
         other keyword is one of the indicator's inputs."""
-        own = {"forming": True} if forming else {}
+        own: dict[str, Any] = {"forming": True} if forming else {}
         return _runtime.current().indicator(cls, bars=self.rows, **own, **params)
 
     # ---- written by the runtime ----
 
-    def _load(self, rows) -> None:
+    def _load(self, rows: Iterable[Bar]) -> None:
         """The warm-up's bars, as the line starts."""
         self.rows = list(rows)[-self.keep:]
 
-    def _take(self, bar: dict) -> bool:
+    def _take(self, bar: Bar) -> bool:
         """A bar that has just closed. True when it was added: not when it is
         one the line already holds (the bar reaches this once per handler on
         the line, and a warm-up may have brought it)."""
-        t = bar.get("time_ms")
+        t: int | None = bar.get("time_ms")
         if self.rows and t is not None and t <= self.rows[-1].get("time_ms", t - 1):
             return False
         self.rows.append(bar)
@@ -124,7 +137,7 @@ class Bars:
     handler on each of its bars; without one the line is still subscribed,
     warmed up and kept, for a tick handler to read."""
 
-    def __init__(self, symbol: str, interval: str, *, hours: "str | None" = None,
+    def __init__(self, symbol: str, interval: str, *, hours: str | None = None,
                  keep: int = 200) -> None:
         if not isinstance(symbol, str) or not symbol.strip():
             raise ValueError("Bars(symbol, interval): the symbol is the instrument's key, "
@@ -139,18 +152,24 @@ class Bars:
         # Judged here, as the class body is read: a wrong session word is a
         # declaration error, said when the file is saved.
         self.args = bar_args(self.symbol, self.interval, hours)
-        self.hours = self.args.get("hours")
+        self.hours: str | None = self.args.get("hours")
         self.keep = keep
         self._name = ""
 
-    def __set_name__(self, owner, name: str) -> None:
+    def __set_name__(self, owner: type, name: str) -> None:
         self._name = name
 
-    def __get__(self, instance, owner=None):
+    @overload
+    def __get__(self, instance: None, owner: type | None = None) -> Bars: ...
+
+    @overload
+    def __get__(self, instance: object, owner: type | None = None) -> BarLine: ...
+
+    def __get__(self, instance: object | None, owner: type | None = None) -> Bars | BarLine:
         if instance is None:
             return self                 # on the class: the declaration itself
         key = f"_w25_bars_{self._name or id(self)}"
-        line = instance.__dict__.get(key)
+        line: BarLine | None = instance.__dict__.get(key)
         if line is None:
             line = instance.__dict__[key] = BarLine(self.symbol, self.interval,
                                                     self.hours, self.keep)

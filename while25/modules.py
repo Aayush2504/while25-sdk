@@ -4,15 +4,25 @@ A strategy IS a class, so it is declared as one: typed contracts, IDE
 completion, real inheritance for shared logic, and metadata visible as class
 attributes rather than hidden in a dict.
 
-Kinds differ ONLY in what they may emit and how the terminal presents them.
+Kinds differ ONLY in what they may emit and how the platform presents them.
 They do NOT differ in what wakes them — that is declared per-module, and market
 data is one source among several rather than a requirement.
 """
+from __future__ import annotations
+
+from collections.abc import Callable
 from dataclasses import dataclass, field
-from typing import Any, Callable
+from typing import TYPE_CHECKING, Any, TypeVar
 
 from .barline import Bars, bar_args
 from .inputs import InputSpec
+
+if TYPE_CHECKING:
+    from ._api import Context
+    from .plots import Band, Fill, Level, Plot
+
+#: A handler: each decorator hands back the very function it was given.
+F = TypeVar("F", bound=Callable[..., Any])
 
 _SUBS_ATTR = "__while25_subs__"
 #: The handler a `Bars` line is subscribed under: Module._w25_bars, which does
@@ -23,7 +33,7 @@ BARS_HANDLER = "_w25_bars"
 @dataclass
 class Subscription:
     source: str                       # bar|tick|schedule|signal|order|fill|position
-    args: dict = field(default_factory=dict)
+    args: dict[str, Any] = field(default_factory=dict)
     handler: str = ""                 # method name on the class
     #: The `Bars` line an `@on.bar(line)` handler was tagged with. The class's
     #: CURRENT line of that name decides the symbol and interval
@@ -31,8 +41,8 @@ class Subscription:
     line: Any = field(default=None, repr=False, compare=False)
 
 
-def _attach(source: str, _line: Any = None, **args) -> Callable:
-    def deco(fn: Callable) -> Callable:
+def _attach(source: str, _line: Any = None, **args: Any) -> Callable[[F], F]:
+    def deco(fn: F) -> F:
         subs = list(getattr(fn, _SUBS_ATTR, []))
         subs.append(Subscription(source=source, args=args, handler=fn.__name__, line=_line))
         setattr(fn, _SUBS_ATTR, subs)
@@ -40,11 +50,11 @@ def _attach(source: str, _line: Any = None, **args) -> Callable:
     return deco
 
 
-def _required(fn: Callable) -> Callable:
+def _required(fn: F) -> F:
     """Marks a method every module of a kind must write itself: the base's
     version is a placeholder, and a class still holding it is refused when its
     file is saved (Module.missing)."""
-    fn.__w25_required__ = True
+    setattr(fn, "__w25_required__", True)
     return fn
 
 
@@ -54,7 +64,8 @@ class on:
     not an SDK revision."""
 
     @staticmethod
-    def bar(symbol, interval: "str | None" = None, *, hours: "str | None" = None) -> Callable:
+    def bar(symbol: str | Bars, interval: str | None = None, *,
+            hours: str | None = None) -> Callable[[F], F]:
         """Wake on each closed bar of `symbol` at `interval`, or of a `Bars`
         line declared on the class: `@on.bar(tsla)`. A handler on a line
         follows the LINE: a subclass that declares `tsla` again, on another
@@ -77,11 +88,13 @@ class on:
         return _attach("bar", **bar_args(symbol, interval, hours))
 
     @staticmethod
-    def tick(symbol: str) -> Callable:
+    def tick(symbol: str) -> Callable[[F], F]:
+        """Wake on every tick of `symbol`, uncoalesced: the handler receives
+        (ctx, tick), a `while25.Tick`."""
         return _attach("tick", symbol=symbol)
 
     @staticmethod
-    def news(symbol: str) -> Callable:
+    def news(symbol: str) -> Callable[[F], F]:
         """Wake on a live news article for `symbol`. The handler receives the
         article as a plain dict (CompanyNewsData fields; absent fields are
         absent keys). Requires a news provider on the engine — without one the
@@ -89,18 +102,22 @@ class on:
         return _attach("news", symbol=symbol)
 
     @staticmethod
-    def schedule(cron: str = "", *, every: str = "", tz: str = "") -> Callable:
+    def schedule(cron: str = "", *, every: str = "", tz: str = "") -> Callable[[F], F]:
+        """Wake on a cadence: `every="10m"` ("250ms", "5s", "2h"). The
+        handler receives (ctx). `cron=` and `tz=` are not implemented: a
+        schedule with no `every=` is refused at registration."""
         return _attach("schedule", cron=cron, every=every, tz=tz)
 
     @staticmethod
-    def signal(name: str, *, sender=None, **filters) -> Callable:
+    def signal(name: str, *, sender: str | type[Module] | None = None,
+               **filters: Any) -> Callable[[F], F]:
         """Wake on another module's `while25.emit(name, payload)`.
 
         `sender` names the ONE module this handler listens to: its class
         (`sender=DipWatch`) or its id. A signal of that name from any other
         module does not reach it. Left out, the name alone decides, among the
         senders the runtime lets through (see `while25.emit` in the guide)."""
-        args = {"name": name, "filters": filters}
+        args: dict[str, Any] = {"name": name, "filters": filters}
         if sender is not None:
             sid = sender if isinstance(sender, str) else getattr(sender, "id", "")
             if not isinstance(sid, str) or not sid.strip():
@@ -109,15 +126,20 @@ class on:
         return _attach("signal", **args)
 
     @staticmethod
-    def order(**filters) -> Callable:
+    def order(**filters: Any) -> Callable[[F], F]:
+        """Wake on order lifecycle events: `tag=` and `symbol=`, each an exact
+        match; left out, every event on the account. The handler receives
+        (ctx, ev)."""
         return _attach("order", filters=filters)
 
     @staticmethod
-    def fill(**filters) -> Callable:
+    def fill(**filters: Any) -> Callable[[F], F]:
+        """The `@on.order` stream, narrowed to executions."""
         return _attach("fill", filters=filters)
 
     @staticmethod
-    def position(**filters) -> Callable:
+    def position(**filters: Any) -> Callable[[F], F]:
+        """Not deliverable: a module declaring one is refused at registration."""
         return _attach("position", filters=filters)
 
 
@@ -136,19 +158,19 @@ class Module:
     #: file a Monitor happens to sit in: moving a class to another file
     #: changes nothing, and a Monitor nobody lists is nobody's part. Only a
     #: Strategy, or an App that trades, may list any.
-    monitors: list = []
+    monitors: list[type[Monitor]] = []
 
     # Lifecycle — run and stop, and nothing else (S18: no resume).
-    def on_start(self, ctx: Any) -> None: ...
+    def on_start(self, ctx: Context) -> None: ...
 
-    def _w25_bars(self, ctx: Any, bar: dict) -> None:
+    def _w25_bars(self, ctx: Context, bar: dict[str, Any]) -> None:
         """What a `Bars` line is subscribed under (BARS_HANDLER). Nothing to
         do here: the runtime has already added the bar to the line."""
 
-    def on_stop(self, ctx: Any) -> None:
+    def on_stop(self, ctx: Context) -> None:
         """Runs once when the module is stopped (2026-10-17): by its Stop, a
         stop on its panel, a restart of its code, or the app closing
-        (the terminal ends the runtime the clean way). A crash or a
+        (the platform ends the runtime the clean way). A crash or a
         kill of the process runs none of it.
 
         Handlers still waiting to run when the stop came are skipped, and
@@ -162,12 +184,13 @@ class Module:
         nothing."""
 
     @classmethod
-    def missing(cls) -> list:
+    def missing(cls) -> list[str]:
         """The methods this module's kind requires that the class has not
         written: it still holds the base's placeholder (`_required`). Empty
         for a class that may be registered. Read from the classes' own
         attributes, so no property or descriptor of the module is run."""
-        absent, seen = [], set()
+        absent: list[str] = []
+        seen: set[str] = set()
         for klass in cls.__mro__:
             for name, attr in vars(klass).items():
                 if name in seen:
@@ -178,12 +201,12 @@ class Module:
         return sorted(absent)
 
     @classmethod
-    def bar_lines(cls) -> list:
+    def bar_lines(cls) -> list[tuple[str, Bars]]:
         """Every `Bars` line declared on this class and its bases, as
         (attribute name, declaration), in definition order. A subclass that
         declares the same name again replaces the base's line; one that puts
         anything else under that name takes the line away."""
-        found: dict = {}
+        found: dict[str, Bars] = {}
         for klass in reversed(cls.__mro__):
             for name, attr in vars(klass).items():
                 if isinstance(attr, Bars):
@@ -211,7 +234,7 @@ class Module:
         A HANDLER ON A LINE FOLLOWS THE LINE. `@on.bar(tsla)` means "the bars
         of the line this class calls `tsla`", so a subclass that declares
         `tsla` again moves the handler to its symbol and interval (_on_line)."""
-        by_handler: dict[str, list] = {}
+        by_handler: dict[str, list[Subscription]] = {}
         for klass in reversed(cls.__mro__):
             taken: set[int] = set()
             for _name, attr in vars(klass).items():
@@ -238,7 +261,7 @@ class Module:
         return once
 
     @classmethod
-    def _on_line(cls, sub: Subscription, lines: dict) -> Subscription:
+    def _on_line(cls, sub: Subscription, lines: dict[str, Bars]) -> Subscription:
         """An `@on.bar(line)` handler's subscription as THIS class declares
         the line (`lines`: its bar lines by name). The line the class holds
         under that name now decides, which is the one `self.<name>` reads. A
@@ -273,7 +296,7 @@ class Module:
         return any("on_start" in vars(k) for k in cls.__mro__ if k is not Module)
 
     @classmethod
-    def describe_inputs(cls) -> list[dict]:
+    def describe_inputs(cls) -> list[dict[str, Any]]:
         return [i.describe() for i in cls.inputs]
 
 
@@ -289,7 +312,7 @@ class Strategy(Module):
     #: Its panel: an App class. Its `ui.strategy_block()` shows this strategy,
     #: and what it emits reaches this strategy (its buttons) when it was
     #: started with it.
-    desk = None
+    desk: type[App] | None = None
 
 
 class Indicator(Module):
@@ -324,10 +347,10 @@ class Indicator(Module):
 
     # Appearance. Empty `plots` means the indicator has not declared its shape,
     # which register-time validation refuses rather than drawing nothing.
-    plots: list = []
-    fills: list = []
-    levels: list = []
-    bands: list = []
+    plots: list[Plot] = []
+    fills: list[Fill] = []
+    levels: list[Level] = []
+    bands: list[Band] = []
     overlay: bool = True
     # Recompute as the bar FORMS, not only when it closes.
     #
@@ -341,7 +364,7 @@ class Indicator(Module):
     precision: int | None = None
 
     @_required
-    def compute(self, ctx):
+    def compute(self, ctx: Context) -> dict[str, Any]:
         """Return {plot name: values} for the bars in `while25.bars`.
 
         The one method every indicator must write itself. A class that leaves
@@ -353,7 +376,7 @@ class Indicator(Module):
             f"its plots from it")
 
     @classmethod
-    def describe_style(cls) -> dict:
+    def describe_style(cls) -> dict[str, Any]:
         """The declaration, flattened for the wire.
 
         Serialized in the CHILD, because the parent never sees the class.

@@ -1,5 +1,5 @@
 """while25.option()'s pure half (2026-10-24): what an author writes, and how
-the expiry and the strike are chosen from the lists the terminal answers with.
+the expiry and the strike are chosen from the lists the platform answers with.
 
 The strike rules are the Options Builder's, and these pin them: ATM is the
 listed strike nearest the money with a tie going to the HIGHER strike; ATM+N

@@ -1,6 +1,6 @@
 """Typed input specs.
 
-Declared on a module class; the terminal renders them as a config dialog and
+Declared on a module class; the platform renders them as a config dialog and
 rejects out-of-range values BEFORE a run, rather than at line 40 of someone's
 compute.
 """
@@ -15,7 +15,7 @@ class InputSpec:
     def validate(self, value: Any) -> Any:  # pragma: no cover - interface
         raise NotImplementedError
 
-    def describe(self) -> dict:  # pragma: no cover - interface
+    def describe(self) -> dict[str, Any]:  # pragma: no cover - interface
         raise NotImplementedError
 
 
@@ -25,7 +25,7 @@ class Int(InputSpec):
     default: int = 0
     minimum: int | None = None
     maximum: int | None = None
-    # The increment the terminal's config dialog steps by, matching what native
+    # The increment the platform's config dialog steps by, matching what native
     # indicators declare. Absent means the dialog picks a sensible default.
     step: int | None = None
     label: str = ""
@@ -46,7 +46,7 @@ class Int(InputSpec):
             raise ValueError(f"{self.name}: {v} is above the maximum {self.maximum}")
         return v
 
-    def describe(self) -> dict:
+    def describe(self) -> dict[str, Any]:
         return {"name": self.name, "type": "int", "default": self.default,
                 "minimum": self.minimum, "maximum": self.maximum,
                 "step": self.step, "label": self.label or self.name}
@@ -80,7 +80,7 @@ class Float(InputSpec):
             raise ValueError(f"{self.name}: {v} is above the maximum {self.maximum}")
         return v
 
-    def describe(self) -> dict:
+    def describe(self) -> dict[str, Any]:
         return {"name": self.name, "type": "float", "default": self.default,
                 "minimum": self.minimum, "maximum": self.maximum,
                 "step": self.step, "label": self.label or self.name}
@@ -90,7 +90,7 @@ class Float(InputSpec):
 class Bool(InputSpec):
     name: str
     default: bool = False
-    # What the terminal's settings form calls it. Every input type takes one
+    # What the platform's settings form calls it. Every input type takes one
     # (2026-10-17): a Start or Deploy window names each field, and only Int and
     # Float could be named anything but their key.
     label: str = ""
@@ -102,7 +102,7 @@ class Bool(InputSpec):
             return value.strip().lower() in {"1", "true", "yes", "on"}
         return bool(value)
 
-    def describe(self) -> dict:
+    def describe(self) -> dict[str, Any]:
         return {"name": self.name, "type": "bool", "default": self.default,
                 "label": self.label or self.name}
 
@@ -116,7 +116,7 @@ class Str(InputSpec):
     def validate(self, value: Any) -> str:
         return "" if value is None else str(value)
 
-    def describe(self) -> dict:
+    def describe(self) -> dict[str, Any]:
         return {"name": self.name, "type": "str", "default": self.default,
                 "label": self.label or self.name}
 
@@ -139,7 +139,7 @@ class Enum(InputSpec):
             raise ValueError(f"{self.name}: {v!r} is not one of {self.choices}")
         return v
 
-    def describe(self) -> dict:
+    def describe(self) -> dict[str, Any]:
         return {"name": self.name, "type": "enum", "default": self.default,
                 "choices": list(self.choices), "label": self.label or self.name}
 
@@ -156,15 +156,15 @@ class Symbol(InputSpec):
             raise ValueError(f"{self.name}: a symbol is required")
         return v
 
-    def describe(self) -> dict:
+    def describe(self) -> dict[str, Any]:
         return {"name": self.name, "type": "symbol", "default": self.default,
                 "label": self.label or self.name}
 
 
-def spec_from_description(d: dict) -> InputSpec | None:
+def spec_from_description(d: dict[str, Any]) -> InputSpec | None:
     """Rebuild an input spec from its own describe() output.
 
-    The terminal's runtime holds no module classes, only the registry's
+    The platform's runtime holds no module classes, only the registry's
     descriptions of them, yet it has to judge a value BEFORE it answers the
     chart. Rebuilding the spec lets it run the very same validate() the worker
     runs, rather than a second copy of the rules that could drift. None for a
@@ -194,7 +194,7 @@ def spec_from_description(d: dict) -> InputSpec | None:
     return None
 
 
-def check_values(descriptions: list, raw: dict) -> list[str]:
+def check_values(descriptions: list[dict[str, Any]], raw: dict[str, Any]) -> list[str]:
     """Every declared input in `raw` that its own spec refuses, as messages.
 
     Empty means every value the caller sent is acceptable. An input the

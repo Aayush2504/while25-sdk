@@ -1,6 +1,6 @@
 """while25.ui desk blocks (2026-10-27, strategy desk blocks): the script side.
 
-strategy_block places the terminal's reconciled strategy block and takes no
+strategy_block places the platform's reconciled strategy block and takes no
 figure; conditions / rule / levels / level / timeline / chart_block / custom
 build the ready-made analysis blocks and check their shape at the call, raising
 TypeError or ValueError naming the field.
