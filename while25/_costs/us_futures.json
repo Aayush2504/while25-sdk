@@ -1,0 +1,26 @@
+{
+  "_doc": "US futures: no statutory transaction charge is modelled. SEC Section 31 and FINRA TAF cover securities, not futures; the NFA assessment fee and exchange/clearing fees do apply per contract but vary by product and exchange, so they are listed in `omitted` rather than guessed. Added 2026-12-06 so the tastytrade futures schedule has a statutory schedule for its segment.",
+  "schedule": "us_futures",
+  "country": "US",
+  "segment": "FUT",
+  "currency": "USD",
+  "broker": null,
+  "exchanges": [
+    "CME",
+    "CBOT",
+    "NYMEX",
+    "COMEX",
+    "CFE"
+  ],
+  "omitted": [
+    "NFA assessment fee (per contract, per side)",
+    "exchange and clearing fees (vary by product and exchange)"
+  ],
+  "rate_sets": [
+    {
+      "effective_from": "2024-05-22",
+      "source": "No Section 31 fee or FINRA TAF on futures: SEC Section 31 (15 U.S.C. 78ee) assesses sales of securities, FINRA TAF (By-Laws Schedule A Sec. 1(b)) covers covered securities; futures are regulated by the CFTC, whose member-fee (NFA assessment) and exchange fees are not modelled here (see omitted)",
+      "charges": []
+    }
+  ]
+}

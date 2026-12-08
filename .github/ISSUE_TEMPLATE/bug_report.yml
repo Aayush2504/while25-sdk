@@ -1,0 +1,40 @@
+name: Bug report
+description: Something in the SDK doesn't work as documented
+labels: [bug]
+body:
+  - type: textarea
+    id: what
+    attributes:
+      label: What happened
+      description: What you expected, and what you got instead.
+    validations:
+      required: true
+  - type: textarea
+    id: repro
+    attributes:
+      label: Code that shows it
+      description: The smallest piece of code that reproduces the problem.
+      render: python
+    validations:
+      required: true
+  - type: textarea
+    id: error
+    attributes:
+      label: Error or output
+      description: The full traceback or output, if there is one.
+      render: text
+  - type: input
+    id: version
+    attributes:
+      label: SDK version
+      description: Run `pip show while25`.
+      placeholder: "0.1.2"
+    validations:
+      required: true
+  - type: input
+    id: python
+    attributes:
+      label: Python version and OS
+      placeholder: "Python 3.12, macOS 15"
+    validations:
+      required: true

@@ -1,0 +1,33 @@
+[
+  {
+    "_doc": "Kraken Pro spot, Tier 1 ($0+ 30-day volume): maker 0.40%, taker 0.80% per the fee page (the integration brief said taker 0.40% / maker 0.25%; the page wins). Every fill is costed at the TAKER rate. Pairs Kraken lists as discounted get 0.02% off; not modelled.",
+    "schedule": "kraken_us_crypto",
+    "omitted": [
+      "the maker rate (Tier 1 0.40%): every fill is costed at the taker rate",
+      "volume tiers above Tier 1",
+      "the 0.02% discount on eligible pairs"
+    ],
+    "country": "US",
+    "segment": "CRYPTO",
+    "currency": "USD",
+    "broker": "kraken",
+    "rate_sets": [
+      {
+        "effective_from": "2026-12-01",
+        "source": "Kraken Pro fee schedule (https://www.kraken.com/features/fee-schedule, linked /pro/fees), Tier 1: maker 0.40%, taker 0.80%; verified 2026-12-05",
+        "charges": [
+          {
+            "name": "commission",
+            "basis": "turnover",
+            "side": "both",
+            "product": "any",
+            "rate": 0.008,
+            "min": null,
+            "max": null,
+            "on": null
+          }
+        ]
+      }
+    ]
+  }
+]

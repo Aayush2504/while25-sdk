@@ -1,0 +1,94 @@
+[
+  {
+    "_doc": "tastytrade US stocks and ETFs: $0 opening and closing. Exchange, clearing and regulatory fees 'still apply' per the page but it lists no amounts, so none are modelled.",
+    "schedule": "tastytrade_us_eq",
+    "omitted": [
+      "rounding to the cent",
+      "exchange, clearing and regulatory fees (the pricing page states they apply but lists no amounts)"
+    ],
+    "country": "US",
+    "segment": "EQ",
+    "currency": "USD",
+    "broker": "tastytrade",
+    "rate_sets": [
+      {
+        "effective_from": "2026-12-01",
+        "source": "tastytrade pricing page (https://tastytrade.com/pricing/), verified 2026-12-05",
+        "charges": [
+          {
+            "name": "commission",
+            "basis": "per_order",
+            "side": "both",
+            "product": "any",
+            "rate": 0,
+            "min": null,
+            "max": null,
+            "on": null
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "_doc": "tastytrade stock/ETF options: $1 per contract to open (max $10 per leg), $0 to close.",
+    "schedule": "tastytrade_us_opt",
+    "omitted": [
+      "the $0 closing commission: the calculator cannot tell open from close, so every fill is costed as an opening one (overstates closes)",
+      "broad-based index options ($1 with no $10 per-leg cap): costed with the cap",
+      "clearing/exchange/regulatory fees not published on the pricing page"
+    ],
+    "country": "US",
+    "segment": "OPT",
+    "currency": "USD",
+    "broker": "tastytrade",
+    "rate_sets": [
+      {
+        "effective_from": "2026-12-01",
+        "source": "tastytrade pricing page (https://tastytrade.com/pricing/), verified 2026-12-05",
+        "charges": [
+          {
+            "name": "commission",
+            "basis": "per_contract",
+            "side": "both",
+            "product": "any",
+            "rate": 1.0,
+            "min": null,
+            "max": 10.0,
+            "on": null
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "_doc": "tastytrade futures: E-mini $1.00 per contract opening and closing. Micro E-mini and E-nano are $0.75 and options on E-mini futures $1.25; those are not distinguished.",
+    "schedule": "tastytrade_us_fut",
+    "omitted": [
+      "Micro E-mini and E-nano futures ($0.75): every future is costed at the E-mini $1.00",
+      "options on futures ($1.25 E-mini, $0.75 micro/nano): not in this FUT schedule",
+      "clearing/exchange/regulatory fees not published on the pricing page"
+    ],
+    "country": "US",
+    "segment": "FUT",
+    "currency": "USD",
+    "broker": "tastytrade",
+    "rate_sets": [
+      {
+        "effective_from": "2026-12-01",
+        "source": "tastytrade pricing page (https://tastytrade.com/pricing/), verified 2026-12-05",
+        "charges": [
+          {
+            "name": "commission",
+            "basis": "per_contract",
+            "side": "both",
+            "product": "any",
+            "rate": 1.0,
+            "min": null,
+            "max": null,
+            "on": null
+          }
+        ]
+      }
+    ]
+  }
+]

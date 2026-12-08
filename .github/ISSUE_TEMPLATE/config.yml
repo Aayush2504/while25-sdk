@@ -1,0 +1,11 @@
+blank_issues_enabled: false
+contact_links:
+  - name: Question or help
+    url: https://discord.gg/S3KhztGQy
+    about: Ask on Discord.
+  - name: Documentation
+    url: https://www.while25.com/docs
+    about: Guides and reference for the SDK.
+  - name: Security problem
+    url: https://github.com/Aayush2504/while25-sdk/security/advisories/new
+    about: Report it privately. Please don't open a public issue.
