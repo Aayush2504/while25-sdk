@@ -69,7 +69,7 @@ topic, search, and every example explained.
 - [Backtests](https://www.while25.com/docs/backtesting/backtests), and [backtesting without peeking ahead](https://www.while25.com/docs/backtesting/peeking-ahead)
 - [Testing your code with pytest](https://www.while25.com/docs/reference/testing), without the platform
 
-Using an AI assistant? Point it at [llms.txt](https://www.while25.com/docs/llms.txt), or
+Using an AI assistant? Have it read [AGENTS.md](AGENTS.md), and point it at [llms.txt](https://www.while25.com/docs/llms.txt), or
 [llms-full.txt](https://www.while25.com/docs/llms-full.txt) for the whole guide in one file.
 
 The guide's Markdown sources are in [docs/](docs), and the examples' code in [examples/](examples).
