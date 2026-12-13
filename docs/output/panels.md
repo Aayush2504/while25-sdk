@@ -140,16 +140,16 @@ open in the system browser (https only).
 
 ## Desk blocks
 
-A strategy's desk is its app panel. Build it from blocks in a `ui.view`; each
-helper returns one block and checks its shape at the call (`TypeError` or
-`ValueError` naming the field).
+A strategy's desk is its app, shown in Live Strategies. Build it from blocks
+in a `ui.view`, its conditions first (the one block a Live Strategies card
+shows); each helper returns one block and checks its shape at the call
+(`TypeError` or `ValueError` naming the field).
 
 ```python
 import while25
 from while25 import ui
 
 while25.ui.push("main", {"blocks": [
-    ui.strategy_block(),                       # this module's reconciled figures
     ui.conditions("Entry", [
         ui.rule("RSI(14)", rsi, "<", 30, near=10),
         ui.rule("Close", close, "crosses_above", vwap, prev=prev_close),
@@ -163,15 +163,19 @@ while25.ui.push("main", {"blocks": [
 ```
 
 - `ui.strategy_block(strategy=None, *, open="auto", sections=None, title=None, capital=None)`:
-  the same figures as the strategy's Live Strategies row, drawn by the platform
-  and marked Reconciled, headed by its equity curve. `strategy=None` is the
-  module doing the push; in a strategy's desk, that strategy (an App that
-  imports a Strategy class is that App: its orders are its own). `open`: `"auto"`, `"holds"`, `"working"`, `"combos"`,
+  the same figures as the strategy's Live Strategies card (Closed and Total
+  this run's own, since its deploy), drawn by the platform and marked
+  Reconciled, headed by this run's equity curve. For a dashboard
+  that shows strategies, not a strategy's desk: Live Strategies draws them
+  above the desk and leaves this block out there. `strategy=None` is the
+  module doing the push (an App that imports a Strategy class is that App:
+  its orders are its own). `open`: `"auto"`, `"holds"`, `"working"`, `"combos"`,
   `"log"` or `False` (folded). `sections`: a subset of
   `["holds", "working", "combos", "log"]`. `capital`: what the strategy was
   given to trade, in its own currency (e.g. `5000`): the curve then shows its
-  equity (capital plus Total P&L) from its first figure, with the % against the
-  capital; without it the curve is the Total P&L against zero. No figure can be
+  equity (capital plus this run's Total P&L) from its deploy, with the % against
+  the capital; without it the curve is this run's Total P&L against zero. Each
+  deploy starts the curve again. No figure can be
   passed: any other keyword raises `TypeError` naming it, and Python drops
   every other key from a hand-built `{"kind": "strategy"}`.
 - `ui.rule(label, value, op, target, *, prev=None, near=None, unit=None, fmt=None)`

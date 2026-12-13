@@ -154,8 +154,11 @@ level is crossed, and is refused with them, and so is a bracket's `STP LMT` /
 out and While25 uses the broker's normal one for the instrument: day almost
 everywhere, `gtc` where there is no day order (crypto on Alpaca), and `ioc`
 for an `MKT` order where the broker takes no other (crypto on IBKR: "MKT
-Orders only support IOC"). A validity you state is sent as stated, and the
-broker answers.
+Orders only support IOC"). Left out, a crypto **buy** on IBKR goes `ioc` too,
+limit or market: IBKR takes a `day` or `gtc` crypto buy only from an account
+with its Crypto Plus permission. On such an account, write `validity="day"`
+(or `"gtc"`) for a limit buy that stays open. A validity you state is sent as
+stated, and the broker answers.
 
 On a bracket, `validity=` is the **entry's** (checked against the same list).
 The take-profit always goes out `gtc` where the broker offers it, so it does
@@ -715,8 +718,9 @@ deploy. An ordinary `App`'s and an `Indicator`'s signals never reach a module
 that trades, except a strategy's own desk (see `while25.emit` in "Start and stop"); a strategy works an
 indicator out itself (see "An indicator's numbers in a strategy").
 
-**A strategy's panel: its desk.** The strategy is what you deploy. Its panel
-is an `App` its class names, `desk = ...`, written above it in the same file:
+**A strategy's app: its desk.** The strategy is what you deploy. Its desk is
+an `App` its class names, `desk = ...`, written above it in the same file,
+and While25 shows it in Live Strategies under the strategy's own figures:
 
 ```python
 # strategies/breakout.py
@@ -733,7 +737,10 @@ class BreakoutDesk(App):                          # shows, never trades
     @on.signal("breakout_state", sender="breakout")
     def state(self, ctx, payload):
         s = SimpleNamespace(**payload)
-        while25.ui.push("main", {"blocks": [ui.strategy_block(), ui.timeline(s.events)]})
+        while25.ui.push("main", {"blocks": [
+            ui.conditions("Entry", [ui.rule("Close", s.close, ">", s.range_high)]),
+            ui.timeline(s.events),
+        ]})
 
 class Breakout(Strategy):
     id = "breakout"
@@ -743,18 +750,24 @@ class Breakout(Strategy):
     @on.bar(aapl)
     def bar(self, ctx, bar):
         ...                                       # the logic, and its orders
-        while25.emit("breakout_state", {"events": [...]})
+        while25.emit("breakout_state", {"close": ..., "range_high": ..., "events": [...]})
 ```
 
 - **Deploy starts both, Stop stops both.** Deploying the strategy starts its
-  desk and opens the desk's panel; when the strategy stops or halts, the desk
-  stops. On the panel, the button is Deploy while the strategy is not
+  desk and opens Live Strategies on the strategy; when the strategy stops or
+  halts, the desk stops. In Live Strategies' List view the desk is a section
+  of its own under the strategy's figures, and **Open as panel** puts it in a
+  tab of its own. Closing that tab never stops it: it lives as long as its
+  strategy runs. On its tab, the button is Deploy while the strategy is not
   running, and Stop is the strategy's Stop window.
-- **The desk shows, it never trades.** Its `ui.strategy_block()` shows its
-  strategy. It hears what the strategy sends with `@on.signal(name,
-  sender="<strategy id>")` (the id, as text: the strategy's class comes below
-  it), and what it sends reaches its strategy (its buttons). A bug in the desk
-  halts the desk, never the strategy.
+- **The desk shows, it never trades.** It shows what only the strategy's code
+  knows: Live Strategies already draws the strategy's status, P&L, holdings,
+  orders and log right above it, so a desk has no `ui.strategy_block()`. Its
+  first `ui.conditions(...)` block is also a line on the strategy's Live
+  Strategies card: make it what the strategy waits for now. It hears what the
+  strategy sends with `@on.signal(name, sender="<strategy id>")` (the id, as
+  text: the strategy's class comes below it), and what it sends reaches its
+  strategy. A bug in the desk halts the desk, never the strategy.
 - **Each part runs as its own kind**: the strategy, its desk and its monitors
   (`monitors = [...]`) are separate scripts with separate rights. Creating one
   inside another (`Breakout()` in an App) runs its code as the caller: its

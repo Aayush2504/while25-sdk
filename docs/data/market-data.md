@@ -216,7 +216,7 @@ nothing of it runs meanwhile. On an intraday line it first waits until 15
 seconds after the line was attached, so the vendor has published the bar
 that finished as the strategy started (that bar is never delivered live).
 Each vendor request shows in the module's log,
-and so in the last-log cell of its row in Live strategies; a Stop stops the
+and so in the last log line of its card in Live Strategies; a Stop stops the
 fetch, and the strategy ends stopped. Let a refusal raise: the start fails
 with the reason, and the strategy never decides on history nobody checked.
 The vendor's own codes come through as on `history_span()` (`TOO_WIDE`,

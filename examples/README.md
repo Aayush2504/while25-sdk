@@ -22,6 +22,7 @@ alone, with no platform running.
 - [`ai_checked_dip_buyer.py`](strategies/ai_checked_dip_buyer.py): a monitor inside a strategy asks the AI about a QQQ dip and signals the strategy to buy.
 - [`scale_in_with_restart.py`](strategies/scale_in_with_restart.py): SPY scale-in whose plan survives a restart, reconciled with what the strategy holds.
 - [`keltner_breakout.py`](strategies/keltner_breakout.py): AAPL breakout read from `indicators/keltner_channel.py` on the strategy's own bars, intrabar with `forming=True`.
+- [`ma_cross.py`](strategies/ma_cross.py): a 20/50-day AAPL crossover whose desk draws price, both averages and every cross on one chart, with `while25.page`.
 
 ## indicators/
 
@@ -43,6 +44,10 @@ alone, with no platform running.
 
 - [`blocks_dashboard.py`](apps/blocks_dashboard.py): an account desk built from `ui.view` blocks; start here for a dashboard.
 - [`html_dashboard.py`](apps/html_dashboard.py): the same desk as one HTML page on the brand classes.
+- [`heat_map.py`](apps/heat_map.py): a live heat map of every name's move today, by sector, drawn with `while25.page`.
+- [`portfolio_risk.py`](apps/portfolio_risk.py): the book priced back a year against cost, risk share beside money share, beta and drawdown.
+- [`market_view.py`](apps/market_view.py): SPY's session with VWAP and yesterday's close, the movers, breadth and a live board.
+- [`scanner.py`](apps/scanner.py): a five-rule trend scanner, scored and ranked, with a trend-vs-momentum scatter.
 - [`account_overview.py`](apps/account_overview.py): every funds figure the broker states, the day's P&L and an inline SVG of P&L by position.
 - [`quote_recorder.py`](apps/quote_recorder.py): a `run()` loop that records ETF quotes to a CSV per day.
 - [`strategy_desk.py`](apps/strategy_desk.py): a SPY pullback strategy with its own desk of reconciled figures, rules, levels and a timeline.

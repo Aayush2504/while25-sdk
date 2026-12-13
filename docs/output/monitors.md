@@ -175,7 +175,7 @@ class DipBuyer(Strategy):
         while25.buy("EQ:US:AAPL", 10)
 ```
 
-Give it its panel in the same file too: see "A strategy's panel: its desk".
+Give it its desk in the same file too: see "A strategy's app: its desk".
 
 `monitors` lists `Monitor` classes, so the monitor is written (or imported)
 above the strategy. Which file a monitor sits in decides nothing: one that no

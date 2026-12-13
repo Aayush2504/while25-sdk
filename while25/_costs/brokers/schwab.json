@@ -1,0 +1,63 @@
+[
+  {
+    "_doc": "Charles Schwab US listed stocks and ETFs: $0 online commission. Regulatory fees pass through on sells but the pricing page lists no amounts, so none are modelled.",
+    "schedule": "schwab_us_eq",
+    "omitted": [
+      "rounding to the cent",
+      "SEC and FINRA regulatory fees on sells (the pricing page states they apply but lists no amounts here)"
+    ],
+    "country": "US",
+    "segment": "EQ",
+    "currency": "USD",
+    "broker": "schwab",
+    "rate_sets": [
+      {
+        "effective_from": "2026-12-01",
+        "source": "Schwab pricing page (https://www.schwab.com/pricing), verified 2026-12-07",
+        "charges": [
+          {
+            "name": "commission",
+            "basis": "per_order",
+            "side": "both",
+            "product": "any",
+            "rate": 0,
+            "min": null,
+            "max": null,
+            "on": null
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "_doc": "Charles Schwab equity and index options: $0 online base commission plus $0.65 per contract. Exercised and assigned options cost $0.",
+    "schedule": "schwab_us_opt",
+    "omitted": [
+      "the $0 commission on exercised and assigned options: every fill is costed at $0.65 per contract",
+      "options regulatory fee (ORF) and the proprietary index options fee on SPX, OEX and VIX: the page names them but lists no amounts",
+      "rounding to the cent"
+    ],
+    "country": "US",
+    "segment": "OPT",
+    "currency": "USD",
+    "broker": "schwab",
+    "rate_sets": [
+      {
+        "effective_from": "2026-12-01",
+        "source": "Schwab pricing page (https://www.schwab.com/pricing), verified 2026-12-07",
+        "charges": [
+          {
+            "name": "commission",
+            "basis": "per_contract",
+            "side": "both",
+            "product": "any",
+            "rate": 0.65,
+            "min": null,
+            "max": null,
+            "on": null
+          }
+        ]
+      }
+    ]
+  }
+]

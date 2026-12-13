@@ -392,8 +392,9 @@ def strategy_block(strategy: str | None = None, *, open: str | Literal[False] = 
     """A live strategy's reconciled figures as ONE block, drawn by the platform.
 
     The platform fills it from the same data as the Live Strategies panel
-    (holdings, working orders, combos, log, Open / Closed / Total P&L), so the
-    two never disagree. The script says WHERE it goes and nothing else.
+    (holdings, working orders, combos, log, Open P&L, and this run's Closed /
+    Total P&L since its deploy), so the two never disagree. The script says
+    WHERE it goes and nothing else.
 
         while25.ui.push("main", {"blocks": [while25.ui.strategy_block()]})
 
@@ -404,8 +405,9 @@ def strategy_block(strategy: str | None = None, *, open: str | Literal[False] = 
     `title`: the display name (None: the module's label).
     `capital`: what the strategy was given to trade, in the currency it trades
     in (e.g. 5000). The platform draws its equity curve from it: capital plus
-    the platform's own Total P&L, the % read against it, the capital shown as
-    declared by the script. A positive number; None: no curve baseline.
+    the platform's own Total P&L for this run (each deploy starts the curve
+    again), the % read against it, the capital shown as declared by the
+    script. A positive number; None: no curve baseline.
 
     No figure may be passed: any other keyword raises TypeError naming it, and
     the platform drops every other key from a hand-built {"kind": "strategy"}.
